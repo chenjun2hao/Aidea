@@ -1,0 +1,185 @@
+{
+  "card_id": "HC-0047",
+  "round_no": 6,
+  "created_at": "2026-12-27 23:48:10",
+  "stream": "feedback",
+  "target_name": "创业板指",
+  "card": {
+    "title": "创业板真放量急跌后的恐慌出清",
+    "hypothesis": "创业板指在5日跌幅达到样本内P10（ret_5<=-0.05039）且成交量较20日均量放大至P90以上（volume_ratio_20>=0.3224）时，未来10日收益高于无条件均值。",
+    "rationale": "前期快速下跌叠加强放量更可能对应止损盘集中出清与流动性供给耗尽，区别于缩量阴跌及弱收派发，检验高量能门槛下的超跌反转。",
+    "target_index": "399006",
+    "signal": {
+      "feature": "volume_ratio_20",
+      "op": ">=",
+      "value": 0.3224
+    },
+    "filter_feature": "ret_5",
+    "filter_op": "<=",
+    "filter_value": -0.05039,
+    "direction": "long",
+    "horizon": 10,
+    "falsification_rule": "样本外按非重叠episode起点计算的10日平均方向超额收益<=0，或超额收益为正但Newey-West t值<=1.65即证伪；独立episode数少于15个亦判为未通过检验。",
+    "source_ref": "Behavioral Finance: Capitulation and Liquidity Exhaustion"
+  },
+  "stats": {
+    "condition_text": "volume_ratio_20 >= 0.3224 且 ret_5 <= -0.05039",
+    "is": {
+      "n_signal_days": 6,
+      "n_episodes": 5,
+      "n_total_days": 2575,
+      "coverage_pct": 0.23,
+      "mean_ret_cond_pct": 3.099,
+      "mean_ret_uncond_pct": 0.637,
+      "mean_ret_noncond_pct": 0.631,
+      "excess_vs_uncond_pct": 2.462,
+      "signed_edge_pct": 2.462,
+      "median_ret_cond_pct": 3.416,
+      "direction_win_rate_pct": 83.33,
+      "nw_tstat": 2.261,
+      "nw_tstat_signed": 2.261,
+      "nw_p_two_sided": 0.0238,
+      "boot_p_one_sided": 0.0191,
+      "episode_start_mean_ret_signed_pct": 3.293,
+      "episode_start_t_signed": 2.39
+    },
+    "oos": {
+      "n_signal_days": 3,
+      "n_episodes": 3,
+      "n_total_days": 1440,
+      "coverage_pct": 0.21,
+      "mean_ret_cond_pct": 6.281,
+      "mean_ret_uncond_pct": -0.026,
+      "mean_ret_noncond_pct": -0.039,
+      "excess_vs_uncond_pct": 6.307,
+      "signed_edge_pct": 6.307,
+      "median_ret_cond_pct": 6.879,
+      "direction_win_rate_pct": 100.0,
+      "nw_tstat": 6.77,
+      "nw_tstat_signed": 6.77,
+      "nw_p_two_sided": 0.0,
+      "boot_p_one_sided": null,
+      "episode_start_mean_ret_signed_pct": 6.281,
+      "episode_start_t_signed": null
+    },
+    "full": {
+      "n_signal_days": 9,
+      "n_episodes": 8,
+      "n_total_days": 4015,
+      "coverage_pct": 0.22,
+      "mean_ret_cond_pct": 4.16,
+      "mean_ret_uncond_pct": 0.399,
+      "mean_ret_noncond_pct": 0.391,
+      "excess_vs_uncond_pct": 3.761,
+      "signed_edge_pct": 3.761,
+      "median_ret_cond_pct": 4.378,
+      "direction_win_rate_pct": 88.89,
+      "nw_tstat": 3.927,
+      "nw_tstat_signed": 3.927,
+      "nw_p_two_sided": 0.0001,
+      "boot_p_one_sided": 0.0025,
+      "episode_start_mean_ret_signed_pct": 4.414,
+      "episode_start_t_signed": 4.25
+    },
+    "positive_years_ratio": "0/0",
+    "yearly": [],
+    "regimes": {
+      "低波动(vol_20<18%)": {
+        "n_signal_days": 1,
+        "n_episodes": 1,
+        "mean_ret_cond_pct": 3.801,
+        "excess_vs_uncond_pct": 3.402,
+        "signed_edge_pct": 3.402
+      },
+      "中波动(18%~30%)": {
+        "n_signal_days": 2,
+        "n_episodes": 2,
+        "mean_ret_cond_pct": 5.668,
+        "excess_vs_uncond_pct": 5.268,
+        "signed_edge_pct": 5.268
+      },
+      "高波动(vol_20>=30%)": {
+        "n_signal_days": 6,
+        "n_episodes": 5,
+        "mean_ret_cond_pct": 3.717,
+        "excess_vs_uncond_pct": 3.318,
+        "signed_edge_pct": 3.318
+      },
+      "牛市趋势(close>MA200)": {
+        "n_signal_days": 3,
+        "n_episodes": 2,
+        "mean_ret_cond_pct": 3.179,
+        "excess_vs_uncond_pct": 2.78,
+        "signed_edge_pct": 2.78
+      },
+      "熊市/弱势(close<=MA200)": {
+        "n_signal_days": 6,
+        "n_episodes": 6,
+        "mean_ret_cond_pct": 4.65,
+        "excess_vs_uncond_pct": 4.251,
+        "signed_edge_pct": 4.251
+      }
+    },
+    "backtest": {
+      "full": {
+        "label": "full",
+        "n_trades": 8,
+        "exposure_pct": 1.99,
+        "ann_return_pct": 2.04,
+        "buy_hold_ann_return_pct": 5.02,
+        "excess_ann_vs_bh_pct": -2.97,
+        "sharpe_exposure_adjusted": 4.238,
+        "max_drawdown_pct": -4.57,
+        "buy_hold_max_drawdown_pct": -69.74,
+        "avg_trade_ret_pct": 4.314,
+        "trade_win_rate_pct": 87.5
+      },
+      "oos": {
+        "label": "oos",
+        "n_trades": 3,
+        "exposure_pct": 2.07,
+        "ann_return_pct": 3.05,
+        "buy_hold_ann_return_pct": -4.96,
+        "excess_ann_vs_bh_pct": 8.01,
+        "sharpe_exposure_adjusted": 4.737,
+        "max_drawdown_pct": -4.57,
+        "buy_hold_max_drawdown_pct": -57.05,
+        "avg_trade_ret_pct": 6.181,
+        "trade_win_rate_pct": 100.0
+      }
+    },
+    "engine_assessment": "insufficient_sample",
+    "bh_fdr_q_round": 0.02
+  },
+  "researcher": {
+    "economic_explanation": "原猜想的行为金融机制是合理的：5日急跌对应短期过度反应、止损盘和杠杆资金被动减仓，若同时出现显著放量，可能意味着最后一批被迫卖出者集中成交，后续卖压枯竭后由抄底资金和空头回补推动10日尺度的超跌反弹。样本内条件组平均收益3.099%、超额2.462%，样本外平均收益6.281%、超额6.307%，方向上均与该机制一致，且全样本中位数4.378%高于均值中的常见右尾依赖形态所暗示的水平、胜率88.89%，并非只靠单次极端正收益支撑。但替代解释同样重要：触发条件本身筛选的是极端下跌状态，反弹可能主要来自高波动状态下的均值回归、beta风险补偿或特定政策救助事件，而非成交量门槛独有的增量信息；目前缺少“仅ret_5触发”与“仅放量触发”的对照，无法证明量价交互项的必要性。此外，volume_ratio_20 >= 0.3224 的数值低于1，与文字描述中的“较20日均量放大”存在表面不一致，若该变量不是通常意义上的当日成交量/20日均量，则所谓流动性耗尽的解释需要先核对指标定义。",
+    "quality_assessment": "方向性证据积极，但证据等级不足，按预注册规则属于未通过检验而非验证成功。样本内NW t值为2.261、单边块自助p值为0.0191，全样本NW t值为3.927、episode起点均值4.414%且t值为4.25，说明正超额在常规统计口径下较明显，也与bh_fdr_q_round=0.02相容。然而全样本4015个交易日仅有9个信号日、8个独立episode，样本内仅5个episode；样本外只有3个信号日和3个独立episode，episode_start_t_signed与boot_p_one_sided均为null，yearly为空、positive_years_ratio为0/0，无法评估跨年度稳定性。样本外虽然超额6.307%、胜率100%、NW t值6.77，但3次独立事件的高t值极易受具体行情和重叠窗口估计影响，不能当作高精度验证。最关键的是，预注册证伪规则明确规定独立episode少于15个即判为未通过检验，因此样本外表现不能推翻该约束。回测也显示低暴露特征：全样本exposure_pct仅1.99%，年化收益2.04%低于买入持有5.02%，excess_ann_vs_bh_pct为-2.97%；sharpe_exposure_adjusted较高主要反映持仓时间极短，不能与买入持有夏普直接比较，较小最大回撤同样部分来自低仓位暴露。engine_assessment为insufficient_sample与此判断一致。",
+    "boundary_conditions": [
+      "独立样本极度稀缺且事件可能集中于少数危机阶段：全样本仅8个episode，波动率分组中低波动1个episode、中波动2个episode、高波动5个episode；不同regime均值虽均为正，但样本量过小且可能共享同一宏观冲击，不能据此推断跨状态稳健。",
+      "规律可能依赖极端高波动和弱势环境而非普适反弹：6个信号日处于高波动状态、6个信号日处于close<=MA200状态；若极端下跌来自基本面重估、流动性危机或外部冲击持续发酵，10日窗口内也可能继续下跌，而非完成出清。",
+      "结果受成交量指标定义与交易执行口径约束：volume_ratio_20阈值0.3224的经济含义需核实；指数信号还涉及收盘后确认与次日成交时点、跟踪标的滑点和交易成本、固定10日持有的尾部风险，现有回测不能直接外推为实盘可实现超额。"
+    ],
+    "follow_up_hypotheses": [
+      "先做条件消融与指标核验：核实volume_ratio_20的计算方式，并分别检验仅ret_5<=-0.05039、仅放量、两者交集以及不同放量分位门槛，判断正超额究竟来自超跌本身、放量本身还是二者交互；在更长历史或其他成长指数上用相同样本外规则积累至少15个独立episode后再检验。",
+      "检验“出清质量”而非单纯成交量大小：在急跌高量样本内部，比较收盘位置（如接近日内低点还是明显脱离低点）、后续1至3日是否缩量企稳、换手率或流动性冲击指标能否区分止损出清与主动派发；假设只有卖压衰竭且价格不再创新低的触发才具有更高10日超额。",
+      "检验收益路径与可交易性：以非重叠episode起点比较1、5、10、20日收益和最大不利偏移，采用次日开盘成交并计入交易成本，观察超额是否集中在极短窗口、是否伴随大幅中途回撤，以及固定10日退出是否优于波动回落或缩量确认后的退出规则。"
+    ]
+  },
+  "auditor": {
+    "verdict": "falsified",
+    "confidence": 0.94,
+    "falsification_argument": "严格对照预注册规则即未通过检验：规则明确要求独立episode数不少于15个，且样本外须按非重叠episode起点计算超额收益与Newey-West t值。实际样本外仅有3个独立episode（3个信号日），样本内也仅5个，全样本合计仅8个，远低于15的下限；样本外episode起点均值虽为+6.281%，但episode_start_t_signed为null，非重叠口径下的t>1.65条件无法成立。所展示的OOS nw_tstat=6.77、nw_p_two_sided=0.0仅基于3个观测，却给出正态近似下的极小p值（若按极小自由度t分布，双尾p不可能为0），属于小样本统计量失真。引擎亦自评insufficient_sample。此外，触发阈值精确到P10=-0.05039与volume_ratio_20>=0.3224这类四位小数分位点，存在阈值挖掘与多重检验隐患；bh_fdr_q_round=0.02处于2%边界，且无法抵消独立样本量不足。",
+    "bias_flags": [
+      "小样本/独立episode严重不足",
+      "预注册样本外检验未通过",
+      "极小自由度下NW正态近似p值失真",
+      "分位数阈值精确挖掘与多重检验风险",
+      "曝光率极低导致风险调整指标失真",
+      "时间分段数据缺失",
+      "回测暴露与长期beta混淆风险"
+    ],
+    "regime_findings": "分波动与牛熊分段均为正超额，未出现方向翻转：低/中/高波动超额分别为+3.402%、+5.268%、+3.318%，牛/熊分别为+2.78%、+4.251%。但这些分段统计对应的是全样本（信号日合计9、episode合计8），各桶独立episode仅1~6个，且episode集中在高波动（5/8）与熊市/弱势（6/8），更像极端高波动恐慌事件的偶发表现而非跨体制稳健规律。yearly为空、positive_years_ratio为'0/0'，完全无法检验分年度稳定性或排除收益由个别年份/单次危机驱动。回测全样本年化2.04%低于买入持有5.02%（超额-2.97%），仅约2%的持仓暴露使sharpe_exposure_adjusted高达4.238缺乏可投资意义。",
+    "what_would_change_verdict": "在完全样本外（最好为新的前瞻区间）积累至少15个非重叠独立episode（全样本与样本外均满足预注册下限），并直接基于非重叠episode起点的10日超额收益计算出有限的Newey-West t值>1.65且均值>0；同时补充非空的分年度结果、确认收益非个别年份或单一危机事件贡献，并经严格多重检验校正（q值显著低于0.02而非贴边）后，才可将裁决上调为inconclusive或conditional；若要达到robust_candidate，还需在牛熊与高低波动各体制下保持足够独立样本且无方向翻转。",
+    "verdict_cn": "已证伪"
+  }
+}

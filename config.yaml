@@ -1,0 +1,36 @@
+project_name: A股指数规律可证伪研究台
+
+indices:
+  "000300":
+    name: 沪深300
+    sina_symbol: sh000300
+    csindex_symbol: "000300"
+    start_date: "20050101"
+  "399006":
+    name: 创业板指
+    sina_symbol: sz399006
+    csindex_symbol: null
+    start_date: "20100101"
+  H30269:
+    name: 中证红利低波
+    sina_symbol: null
+    csindex_symbol: H30269
+    # 用沪深300的新浪交易日历过滤中证官网非交易日占位行
+    calendar_sina_symbol: sh000300
+    start_date: "20050101"
+
+round:
+  cards_per_stream: 2
+  max_workers: 4
+  llm_timeout_sec: 300
+  oos_start_date: "20210101"
+  min_samples_full: 25
+  min_samples_oos: 12
+  cost_bps: 10
+  bootstrap_reps: 400
+  seed: 42
+
+paths:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  output_dir: output

@@ -1,0 +1,185 @@
+{
+  "card_id": "HC-0055",
+  "round_no": 7,
+  "created_at": "2026-12-27 23:51:09",
+  "stream": "feedback",
+  "target_name": "创业板指",
+  "card": {
+    "title": "急跌中的承接修复",
+    "hypothesis": "创业板指5日收益率不高于-0.05039且近5日平均收盘位置clv_5不低于0.5428时，预期止损盘释放伴随日内承接增强，未来10日指数收益高于无条件均值。",
+    "rationale": "单纯放量急跌可能仍是主动派发；若急跌同时收盘位置回升至中位以上，说明低位抛压被吸收、卖方力量衰竭，短周期修复概率提升。",
+    "target_index": "399006",
+    "signal": {
+      "feature": "ret_5",
+      "op": "<=",
+      "value": -0.05039
+    },
+    "filter_feature": "clv_5",
+    "filter_op": ">=",
+    "filter_value": 0.5428,
+    "direction": "long",
+    "horizon": 10,
+    "falsification_rule": "样本外按首次触发构建非重叠波段，扣费后未来10日相对无条件均值的超额收益均值<=0，或IS超额为正而OOS超额为负，即证伪。",
+    "source_ref": "流动性供给与卖方衰竭机制"
+  },
+  "stats": {
+    "condition_text": "ret_5 <= -0.05039 且 clv_5 >= 0.5428",
+    "is": {
+      "n_signal_days": 11,
+      "n_episodes": 7,
+      "n_total_days": 2575,
+      "coverage_pct": 0.43,
+      "mean_ret_cond_pct": 3.159,
+      "mean_ret_uncond_pct": 0.637,
+      "mean_ret_noncond_pct": 0.626,
+      "excess_vs_uncond_pct": 2.522,
+      "signed_edge_pct": 2.522,
+      "median_ret_cond_pct": 3.78,
+      "direction_win_rate_pct": 63.64,
+      "nw_tstat": 1.132,
+      "nw_tstat_signed": 1.132,
+      "nw_p_two_sided": 0.2577,
+      "boot_p_one_sided": 0.1206,
+      "episode_start_mean_ret_signed_pct": 2.938,
+      "episode_start_t_signed": 0.862
+    },
+    "oos": {
+      "n_signal_days": 0,
+      "n_episodes": 0,
+      "n_total_days": 1440,
+      "coverage_pct": 0.0,
+      "mean_ret_cond_pct": null,
+      "mean_ret_uncond_pct": -0.026,
+      "mean_ret_noncond_pct": -0.026,
+      "excess_vs_uncond_pct": null,
+      "signed_edge_pct": null,
+      "median_ret_cond_pct": null,
+      "direction_win_rate_pct": null,
+      "nw_tstat": null,
+      "nw_tstat_signed": null,
+      "nw_p_two_sided": null,
+      "boot_p_one_sided": null,
+      "episode_start_mean_ret_signed_pct": null,
+      "episode_start_t_signed": null
+    },
+    "full": {
+      "n_signal_days": 11,
+      "n_episodes": 7,
+      "n_total_days": 4015,
+      "coverage_pct": 0.27,
+      "mean_ret_cond_pct": 3.159,
+      "mean_ret_uncond_pct": 0.399,
+      "mean_ret_noncond_pct": 0.392,
+      "excess_vs_uncond_pct": 2.76,
+      "signed_edge_pct": 2.76,
+      "median_ret_cond_pct": 3.78,
+      "direction_win_rate_pct": 63.64,
+      "nw_tstat": 1.235,
+      "nw_tstat_signed": 1.235,
+      "nw_p_two_sided": 0.2168,
+      "boot_p_one_sided": 0.1307,
+      "episode_start_mean_ret_signed_pct": 2.938,
+      "episode_start_t_signed": 0.862
+    },
+    "positive_years_ratio": "0/1",
+    "yearly": [
+      {
+        "year": 2014,
+        "n_days": 3,
+        "cond_ret_pct": -1.01,
+        "uncond_ret_pct": 0.65,
+        "signed_edge_pct": -1.67
+      }
+    ],
+    "regimes": {
+      "低波动(vol_20<18%)": {
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "mean_ret_cond_pct": null,
+        "excess_vs_uncond_pct": null,
+        "signed_edge_pct": null
+      },
+      "中波动(18%~30%)": {
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "mean_ret_cond_pct": null,
+        "excess_vs_uncond_pct": null,
+        "signed_edge_pct": null
+      },
+      "高波动(vol_20>=30%)": {
+        "n_signal_days": 11,
+        "n_episodes": 7,
+        "mean_ret_cond_pct": 3.159,
+        "excess_vs_uncond_pct": 2.76,
+        "signed_edge_pct": 2.76
+      },
+      "牛市趋势(close>MA200)": {
+        "n_signal_days": 5,
+        "n_episodes": 3,
+        "mean_ret_cond_pct": 4.634,
+        "excess_vs_uncond_pct": 4.235,
+        "signed_edge_pct": 4.235
+      },
+      "熊市/弱势(close<=MA200)": {
+        "n_signal_days": 6,
+        "n_episodes": 4,
+        "mean_ret_cond_pct": 1.929,
+        "excess_vs_uncond_pct": 1.53,
+        "signed_edge_pct": 1.53
+      }
+    },
+    "backtest": {
+      "full": {
+        "label": "full",
+        "n_trades": 7,
+        "exposure_pct": 1.74,
+        "ann_return_pct": 1.05,
+        "buy_hold_ann_return_pct": 5.02,
+        "excess_ann_vs_bh_pct": -3.96,
+        "sharpe_exposure_adjusted": 1.922,
+        "max_drawdown_pct": -18.79,
+        "buy_hold_max_drawdown_pct": -69.74,
+        "avg_trade_ret_pct": 2.838,
+        "trade_win_rate_pct": 57.14
+      },
+      "oos": {
+        "label": "oos",
+        "n_trades": 0
+      }
+    },
+    "engine_assessment": "insufficient_sample",
+    "bh_fdr_q_round": 0.3392
+  },
+  "researcher": {
+    "economic_explanation": "原猜想的合理机制是流动性供给与卖方衰竭：5日下跌不高于-5.039%代表短期抛压集中释放，若同期平均收盘位置clv_5达到0.5428以上，说明部分交易日尾盘价格能从日内低位收回，可被解释为限价买盘承接增强、恐慌性市价卖单的价格冲击被逐步吸收。随后若卖方弹药耗尽，流动性提供者回补库存、空头回补与抄底资金可能共同推动超跌反弹，这与条件组10日平均收益3.159%、高于无条件均值的方向一致。但0.5428仅略低于或接近日内强弱中位分界线附近的中位水平（相对0.5仅高0.0428），收盘位置偏高也可能来自尾盘短线回补而非持续承接，且并未排除单纯超跌反弹的 beta 效应。统计上中位数3.78%高于均值3.159%，提示少数左尾亏损抵消部分上涨，2014年子样本3个信号日收益为-1.01%、超额为-1.67%，也说明急跌后仍可能继续下跌而非必然衰竭。",
+    "quality_assessment": "现有证据不足以支持原猜想，只能视为弱的方向性线索。IS超额收益为2.522个百分点，全样本超额为2.76个百分点，方向胜率为63.64%，但独立样本只有11个信号日、7个非重叠波段；IS的Newey-West t值为1.132、双侧p值为0.2577、单边块自助p值为0.1206，按波段起点计算的t值仅0.862，多重检验校正后的BH FDR q值为0.3392，均不具备统计显著性。更关键的是，1440个OOS交易日中触发次数为0，样本外超额收益、胜率与回测交易均无法计算，因此预注册证伪规则中的超额收益条件既未被满足也未被证伪，属于缺乏样本外检验机会而非通过验证，引擎评估insufficient_sample与此一致。分年度positive_years_ratio为0/1，唯一有数据的2014年超额为负，稳定性较弱。回测虽显示7笔交易平均收益2.838%、胜率57.14%、敞口调整夏普1.922、最大回撤-18.79%，但敞口仅1.74%，年化收益1.05%远低于买入持有的5.02%，超额年化收益为-3.96%，不能将其解释为可独立承担配置的低频策略；夏普和回撤同样受仅7笔交易及极低持仓时间影响。所有信号均落在高波动状态，策略可能主要捕捉了特定历史高波动时期的均值回归。",
+    "boundary_conditions": [
+      "极端高波动依赖：11个信号日全部来自vol_20不低于30%的高波动状态，中低波动状态完全无触发，机制可能只适用于恐慌与流动性冲击充分释放的环境，不能外推至一般阴跌。",
+      "趋势状态与左尾风险：牛市趋势中5个信号日、3个波段的超额为4.235%，熊市/弱势中6个信号日、4个波段仍有1.53%的正超额但幅度更低；弱势环境下若承接仅为短暂回补，可能再次破位。",
+      "样本覆盖与触发稀缺：全样本覆盖率仅0.27%，OOS覆盖率为0%，信号出现本身高度集中于特定历史阶段，无法证明跨年份、跨波动周期可重复。"
+    ],
+    "follow_up_hypotheses": [
+      "增量机制检验：在相同ret_5跌幅分层内比较不同clv_5水平或连续clv_5交互项的未来收益，检验收盘位置是否提供超越单纯5日超跌反转的增量解释力，并用滚动或扩展窗口重新设定阈值以减少样本内挑选。",
+      "承接真实性检验：为急跌高clv状态加入成交量/换手率放大、下影线占比、尾盘成交占比或收盘集合竞价净买入等可观测代理变量，比较低成交承接与高成交承接的后续10日收益，区分真实流动性供给与无量尾盘拉升。",
+      "样本外可检验性改进：在不改变方向性逻辑的前提下预注册一组更宽的阈值梯度并规定最小独立波段数，采用走步式样本外验证，同时检验不同持有窗口下收益与最大不利变动的权衡，确认结果是否由少数高波动波段驱动。"
+    ]
+  },
+  "auditor": {
+    "verdict": "inconclusive",
+    "confidence": 0.98,
+    "falsification_argument": "证据不足以支持该规律，且尚未达到预注册规则的证伪触发条件。OOS 1440个交易日中触发0次、独立波段0个，超额收益为null，既不能证明OOS扣费后超额<=0，也不能证明IS正、OOS负，因此不能严格裁决为falsified。但IS同样只有11个信号日、7个独立波段，episode起点t值仅0.862；NW双边p=0.2577、块自助单边p=0.1206、BH-FDR q=0.3392，均不支持统计显著性。阈值为高度精确的小数（-0.05039、0.5428），在全样本覆盖率仅0.27%的情况下极易是阈值搜索后挑出的事件集合。所谓全样本扣费回测仅7笔交易、暴露1.74%，年化超额相对买入持有为-3.96%，不能提供可交易优势证据。",
+    "bias_flags": [
+      "极小独立样本量（IS仅7个独立波段）",
+      "样本外零触发、无法验证可复现性",
+      "多重检验未通过（BH-FDR q=0.3392）",
+      "统计功效不足（NW与bootstrap均不显著）",
+      "高精度阈值过拟合/数据挖掘嫌疑",
+      "单一高波动体制依赖",
+      "分年度证据不足且唯一年份方向相反",
+      "覆盖率极低与选择性事件偏差"
+    ],
+    "regime_findings": "全部11个信号日、7个波段都集中在高波动体制（vol_20>=30%），低波动和中波动体制均为0触发，无法判断规律是否跨波动体制成立，也无法排除它只是极端高波动环境的代理。牛熊分段表面上超额均为正（牛市5天/3波段、+4.235个百分点；熊市6天/4波段、+1.53个百分点），但各段独立样本仅3和4个，不能作稳健性证据。分年度仅列出2014年、3个信号日，条件收益-1.01%而超额-1.67个百分点，positive_years_ratio为0/1，与全样本正均值方向相反，显示均值可能由少数其他年份事件拉高。",
+    "what_would_change_verdict": "需要在与本次阈值搜索隔离的新增样本或真正未使用样本中，预先固定ret_5<=-0.05039且clv_5>=0.5428，积累足够多的非重叠独立波段（建议至少15个，最好30个以上），并检验扣费后相对同期无条件均值的超额显著为正、bootstrap与多重检验校正后仍通过。同时应在非高波动或不同牛熊阶段出现可复核触发且不反转；若预注册补充明确将“OOS零触发/完全无法复现”视为证伪，或后续有效OOS的非重叠波段扣费超额均值<=0，或出现IS正而有效OOS显著为负，则应改判falsified。",
+    "verdict_cn": "证据不足"
+  }
+}

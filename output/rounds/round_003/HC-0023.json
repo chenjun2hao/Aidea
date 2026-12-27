@@ -1,0 +1,274 @@
+{
+  "card_id": "HC-0023",
+  "round_no": 3,
+  "created_at": "2026-12-27 23:39:18",
+  "stream": "feedback",
+  "target_name": "创业板指",
+  "card": {
+    "title": "中波动超卖修复",
+    "hypothesis": "创业板指rsi_14<=29.32且vol_20处于[0.2098,0.3347]中波动区间时，未来10日收益高于无条件均值，方向为long。",
+    "rationale": "HC-0009的avoid方向未获支持且信号后边际为正；中波动下超卖更可能是短期抛压衰竭而非波动失控，均值回归优于高波杀跌状态。",
+    "target_index": "399006",
+    "signal": {
+      "feature": "rsi_14",
+      "op": "<=",
+      "value": 29.32
+    },
+    "filter_feature": "vol_20",
+    "filter_op": "between",
+    "filter_value": [
+      0.2098,
+      0.3347
+    ],
+    "direction": "long",
+    "horizon": 10,
+    "falsification_rule": "样本外按非重叠10日窗口统计，若独立触发波段不少于10个且条件平均收益减无条件均值<=0，则证伪；独立波段少于10个则判证据不足，不得保留。",
+    "source_ref": "短期反转与状态依赖均值回归"
+  },
+  "stats": {
+    "condition_text": "rsi_14 <= 29.32 且 vol_20 ∈ [0.2098, 0.3347]",
+    "is": {
+      "n_signal_days": 122,
+      "n_episodes": 38,
+      "n_total_days": 2575,
+      "coverage_pct": 4.74,
+      "mean_ret_cond_pct": 0.345,
+      "mean_ret_uncond_pct": 0.637,
+      "mean_ret_noncond_pct": 0.651,
+      "excess_vs_uncond_pct": -0.292,
+      "signed_edge_pct": -0.292,
+      "median_ret_cond_pct": -0.183,
+      "direction_win_rate_pct": 47.54,
+      "nw_tstat": -0.355,
+      "nw_tstat_signed": -0.355,
+      "nw_p_two_sided": 0.723,
+      "boot_p_one_sided": 0.6584,
+      "episode_start_mean_ret_signed_pct": 0.895,
+      "episode_start_t_signed": 0.938
+    },
+    "oos": {
+      "n_signal_days": 67,
+      "n_episodes": 25,
+      "n_total_days": 1440,
+      "coverage_pct": 4.65,
+      "mean_ret_cond_pct": -2.105,
+      "mean_ret_uncond_pct": -0.026,
+      "mean_ret_noncond_pct": 0.075,
+      "excess_vs_uncond_pct": -2.079,
+      "signed_edge_pct": -2.079,
+      "median_ret_cond_pct": -2.705,
+      "direction_win_rate_pct": 38.81,
+      "nw_tstat": -1.233,
+      "nw_tstat_signed": -1.233,
+      "nw_p_two_sided": 0.2177,
+      "boot_p_one_sided": 0.9152,
+      "episode_start_mean_ret_signed_pct": -2.477,
+      "episode_start_t_signed": -1.912
+    },
+    "full": {
+      "n_signal_days": 189,
+      "n_episodes": 63,
+      "n_total_days": 4015,
+      "coverage_pct": 4.71,
+      "mean_ret_cond_pct": -0.524,
+      "mean_ret_uncond_pct": 0.399,
+      "mean_ret_noncond_pct": 0.445,
+      "excess_vs_uncond_pct": -0.923,
+      "signed_edge_pct": -0.923,
+      "median_ret_cond_pct": -0.535,
+      "direction_win_rate_pct": 44.44,
+      "nw_tstat": -1.107,
+      "nw_tstat_signed": -1.107,
+      "nw_p_two_sided": 0.2686,
+      "boot_p_one_sided": 0.8803,
+      "episode_start_mean_ret_signed_pct": -0.443,
+      "episode_start_t_signed": -0.558
+    },
+    "positive_years_ratio": "8/12",
+    "yearly": [
+      {
+        "year": 2010,
+        "n_days": 3,
+        "cond_ret_pct": 6.45,
+        "uncond_ret_pct": 0.56,
+        "signed_edge_pct": 5.89
+      },
+      {
+        "year": 2011,
+        "n_days": 45,
+        "cond_ret_pct": -2.37,
+        "uncond_ret_pct": -1.77,
+        "signed_edge_pct": -0.6
+      },
+      {
+        "year": 2012,
+        "n_days": 5,
+        "cond_ret_pct": 5.89,
+        "uncond_ret_pct": 0.49,
+        "signed_edge_pct": 5.39
+      },
+      {
+        "year": 2013,
+        "n_days": 3,
+        "cond_ret_pct": 6.41,
+        "uncond_ret_pct": 2.72,
+        "signed_edge_pct": 3.69
+      },
+      {
+        "year": 2014,
+        "n_days": 5,
+        "cond_ret_pct": -0.32,
+        "uncond_ret_pct": 0.65,
+        "signed_edge_pct": -0.98
+      },
+      {
+        "year": 2016,
+        "n_days": 20,
+        "cond_ret_pct": 0.48,
+        "uncond_ret_pct": -0.45,
+        "signed_edge_pct": 0.93
+      },
+      {
+        "year": 2017,
+        "n_days": 8,
+        "cond_ret_pct": 3.5,
+        "uncond_ret_pct": -0.29,
+        "signed_edge_pct": 3.79
+      },
+      {
+        "year": 2018,
+        "n_days": 30,
+        "cond_ret_pct": 1.24,
+        "uncond_ret_pct": -1.33,
+        "signed_edge_pct": 2.57
+      },
+      {
+        "year": 2022,
+        "n_days": 34,
+        "cond_ret_pct": -1.94,
+        "uncond_ret_pct": -0.89,
+        "signed_edge_pct": -1.06
+      },
+      {
+        "year": 2024,
+        "n_days": 8,
+        "cond_ret_pct": 3.1,
+        "uncond_ret_pct": 0.9,
+        "signed_edge_pct": 2.21
+      },
+      {
+        "year": 2025,
+        "n_days": 9,
+        "cond_ret_pct": 3.71,
+        "uncond_ret_pct": 2.22,
+        "signed_edge_pct": 1.49
+      },
+      {
+        "year": 2026,
+        "n_days": 15,
+        "cond_ret_pct": -8.69,
+        "uncond_ret_pct": -1.38,
+        "signed_edge_pct": -7.31
+      }
+    ],
+    "regimes": {
+      "低波动(vol_20<18%)": {
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "mean_ret_cond_pct": null,
+        "excess_vs_uncond_pct": null,
+        "signed_edge_pct": null
+      },
+      "中波动(18%~30%)": {
+        "n_signal_days": 149,
+        "n_episodes": 45,
+        "mean_ret_cond_pct": -0.963,
+        "excess_vs_uncond_pct": -1.362,
+        "signed_edge_pct": -1.362
+      },
+      "高波动(vol_20>=30%)": {
+        "n_signal_days": 40,
+        "n_episodes": 25,
+        "mean_ret_cond_pct": 1.112,
+        "excess_vs_uncond_pct": 0.713,
+        "signed_edge_pct": 0.713
+      },
+      "牛市趋势(close>MA200)": {
+        "n_signal_days": 20,
+        "n_episodes": 11,
+        "mean_ret_cond_pct": 2.834,
+        "excess_vs_uncond_pct": 2.435,
+        "signed_edge_pct": 2.435
+      },
+      "熊市/弱势(close<=MA200)": {
+        "n_signal_days": 157,
+        "n_episodes": 49,
+        "mean_ret_cond_pct": -1.18,
+        "excess_vs_uncond_pct": -1.579,
+        "signed_edge_pct": -1.579
+      }
+    },
+    "backtest": {
+      "full": {
+        "label": "full",
+        "n_trades": 46,
+        "exposure_pct": 11.43,
+        "ann_return_pct": -1.18,
+        "buy_hold_ann_return_pct": 5.02,
+        "excess_ann_vs_bh_pct": -6.19,
+        "sharpe_exposure_adjusted": -0.127,
+        "max_drawdown_pct": -35.67,
+        "buy_hold_max_drawdown_pct": -69.74,
+        "avg_trade_ret_pct": -0.237,
+        "trade_win_rate_pct": 45.65
+      },
+      "oos": {
+        "label": "oos",
+        "n_trades": 16,
+        "exposure_pct": 11.03,
+        "ann_return_pct": -6.38,
+        "buy_hold_ann_return_pct": -4.96,
+        "excess_ann_vs_bh_pct": -1.43,
+        "sharpe_exposure_adjusted": -1.656,
+        "max_drawdown_pct": -35.67,
+        "buy_hold_max_drawdown_pct": -57.05,
+        "avg_trade_ret_pct": -2.196,
+        "trade_win_rate_pct": 31.25
+      }
+    },
+    "engine_assessment": "weak_or_negative",
+    "bh_fdr_q_round": 0.9651
+  },
+  "researcher": {
+    "economic_explanation": "原猜想的中波动超卖修复逻辑未获支持。对创业板指这类成长风格指数，RSI进入超卖区间既可能对应抛压衰竭，也可能对应基本面预期下修或风险溢价持续重估；在20.98%~33.47%这一波动区间内，波动尚未达到充分恐慌出清的程度，却足以反映下跌趋势仍在延续，因此超卖更像弱势趋势的中间状态而非可靠拐点。样本内条件平均收益0.345%已低于无条件均值0.637%，样本外进一步降至-2.105%，且中位数为-2.705%、胜率仅38.81%，说明负收益并非单纯由个别极端值造成。状态分解也支持这一解释：熊市/弱势状态下超额收益为-1.579%，而牛市趋势状态下为+2.435%，表明决定修复能否发生的关键可能是趋势背景，而非单独的RSI与波动区间组合。",
+    "quality_assessment": "信号强度弱且方向与猜想相反，原猜想已被预注册证伪规则否定：样本外独立触发波段25个，不少于10个，而条件平均收益减无条件均值为-2.079个百分点，小于等于0。样本内超额收益-0.292%、Newey-West t值-0.355、单边块自助p值0.6584；样本外超额收益-2.079%、t值-1.233、单边自助p值0.9152，全样本超额收益-0.923%、t值-1.107，均无支持long方向的统计证据，BH-FDR校正q值0.9651也排除了多重检验下的显著性。样本外波段起点平均收益为-2.477%、t值-1.912，说明把入场时点提前到独立波段起点同样不能挽救结论。positive_years_ratio为8/12具有误导性：多数正超额年份信号日很少，而2011年、2022年等负超额年份信号更集中，2026年15个信号日的超额收益更达-7.31%。回测中全样本平均每笔收益-0.237%、年化收益-1.18%，样本外平均每笔-2.196%、胜率31.25%、年化-6.38%，敞口调整夏普为负。尽管独立波段数不少，信号覆盖率不足5%且高度聚集，跨期符号与状态表现不稳定。",
+    "boundary_conditions": [
+      "趋势边界：close>MA200子样本条件平均收益2.834%、超额收益2.435%，但仅20个信号日、11个独立波段；close<=MA200子样本有157个信号日、49个独立波段，超额收益-1.579%，原规律主要在不利的弱势趋势中失效。",
+      "波动率口径与区间重叠边界：触发区间上限33.47%高于regime划分中中波动上限30%，使原触发条件混入部分高波动样本；18%~30%子组超额收益-1.362%，而>=30%子组为+0.713%，两套分组不可直接互换或据此作因果解释。",
+      "时间与样本聚集边界：年度正超额多来自3~9个信号日的小样本年份，部分年份没有触发记录；信号集中于少数持续下跌阶段，信号日数量明显夸大了独立信息量，且2026年的大幅负超额对近期表现影响突出。"
+    ],
+    "follow_up_hypotheses": [
+      "趋势过滤假说：将互斥的close>MA200与close<=MA200作为前置条件分别预注册检验RSI超卖的10日收益，检验多头修复是否仅存在于上升趋势回调中；样本外采用非重叠窗口，并避免仅凭当前11个波段的牛市子样本直接定型阈值。",
+      "波动状态与波动方向假说：使用互斥且边界对齐的波动区间重新检验超卖收益，并进一步区分vol_20上升与下降阶段，验证恐慌波动放大后的修复是否优于波动温和但持续阴跌的状态；分组规则需在探索样本确定后再用独立样本验证。",
+      "超卖确认假说：鉴于直接超卖入场和波段起点入场在样本外均为负，比较RSI首次触阈、持续超卖后首次回升并收复阈值等不同入场时点，检验只有出现短线价格或动量反转确认后才做多的策略能否改善收益、胜率与非重叠窗口超额收益。"
+    ]
+  },
+  "auditor": {
+    "verdict": "falsified",
+    "confidence": 0.99,
+    "falsification_argument": "触发预注册证伪规则：样本外独立触发波段 n_episodes=25（≥10），条件平均收益减无条件均值为 -2.079 个百分点（≤0），且样本外按方向调整后的单边自助 p=0.9152，方向明确与 long 假设相反。样本内同样未支持假设（超额 -0.292%，NW t=-0.355），并非仅样本外偶然失效。样本外中位收益 -2.705%、方向胜率 38.81%，独立波段起点平均 signed 收益 -2.477%（t=-1.912）；OOS 交易回测平均收益 -2.196%、胜率 31.25%、夏普 -1.656，bh_fdr_q=0.9651，无任何统计证据支持正向边际。",
+    "bias_flags": [
+      "预注册样本外证伪触发",
+      "样本内方向即与假设不符",
+      "多重检验未通过（BH FDR q=0.9651）",
+      "精确阈值疑似过拟合（rsi=29.32、vol=[0.2098,0.3347]）",
+      "来源为 HC-0009 avoid 失败后翻转方向，存在事后方向选择/数据窥探风险",
+      "波动与牛熊体制依赖",
+      "子体制有效独立样本偏少",
+      "收益分布偏斜（均值与中位数均为负且胜率低）"
+    ],
+    "regime_findings": "分段结果直接反驳“中波动超卖更易修复”的核心逻辑：全样本中波动段（18%~30%，45 个波段）超额为 -1.362%，而高波动段反而为 +0.713%，方向与假设叙述相反。牛市趋势段虽为 +2.435%，但仅 11 个独立波段、20 个信号日；熊市/弱势段包含 49 个波段，超额为 -1.579%，占主导。年度“8/12 为正”具有误导性：多个正年份样本极少（如 2010、2013 各 3 个信号日），而负超额年份集中在高信号量或大幅亏损时期（2011 年 45 日、2018 以外的 2022 年 34 日 edge=-1.06%、2026 年 15 日 edge=-7.31%），且 2015、2019–2021、2023 等年份完全未触发，收益年份分布高度不均衡。",
+    "what_would_change_verdict": "就当前预注册与给定数据而言裁决不可推翻。若未来要提出新假设，必须重新独立预注册（不得沿用事后调整的阈值或挑选牛市区间），在新的未使用样本外区间按非重叠 10 日窗口取得不少于 10 个、最好 ≥20–30 个独立波段，条件平均超额显著为正（同时报告 episode-start 检验、NW t 与块自助检验），并通过多重检验校正（如 BH FDR q<0.05），且在熊市/弱势及原中波动阈值区间内方向一致、不由单一危机反弹或少数年份驱动。",
+    "verdict_cn": "已证伪"
+  }
+}

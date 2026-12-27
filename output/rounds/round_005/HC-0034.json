@@ -1,0 +1,233 @@
+{
+  "card_id": "HC-0034",
+  "round_no": 5,
+  "created_at": "2026-12-27 23:44:39",
+  "stream": "contrarian",
+  "target_name": "中证红利低波",
+  "card": {
+    "title": "红利低波强动量追高反指",
+    "hypothesis": "当中证红利低波H30269的ret_60大于0.2462（样本内P90）时，未来20个交易日收益率低于该指数无条件均值，强势60日动量不再延续而转为跑输。",
+    "rationale": "红利低波短期涨幅极端扩张多由避险资金拥挤抱团驱动，股息率优势被价格透支；高动量触发追涨后，风格再平衡易引发均值回归。",
+    "target_index": "H30269",
+    "signal": {
+      "feature": "ret_60",
+      "op": ">",
+      "value": 0.2462
+    },
+    "filter_feature": null,
+    "filter_op": null,
+    "filter_value": null,
+    "direction": "avoid",
+    "horizon": 20,
+    "falsification_rule": "样本外信号触发后的20日平均收益率减去同期无条件平均收益率的差值大于或等于0，即证伪。",
+    "source_ref": "反转AQR时间序列动量理论（Moskowitz, Ooi & Pedersen, 2012《Time Series Momentum》，过去收益为正预示趋势延续）"
+  },
+  "stats": {
+    "condition_text": "ret_60 > 0.2462",
+    "is": {
+      "n_signal_days": 359,
+      "n_episodes": 33,
+      "n_total_days": 3647,
+      "coverage_pct": 9.84,
+      "mean_ret_cond_pct": 4.214,
+      "mean_ret_uncond_pct": 1.461,
+      "mean_ret_noncond_pct": 1.16,
+      "excess_vs_uncond_pct": 2.753,
+      "signed_edge_pct": -2.753,
+      "median_ret_cond_pct": 3.108,
+      "direction_win_rate_pct": 41.5,
+      "nw_tstat": 1.111,
+      "nw_tstat_signed": -1.111,
+      "nw_p_two_sided": 0.2667,
+      "boot_p_one_sided": 0.8404,
+      "episode_start_mean_ret_signed_pct": -2.876,
+      "episode_start_t_signed": -1.816
+    },
+    "oos": {
+      "n_signal_days": 0,
+      "n_episodes": 0,
+      "n_total_days": 1430,
+      "coverage_pct": 0.0,
+      "mean_ret_cond_pct": null,
+      "mean_ret_uncond_pct": 0.556,
+      "mean_ret_noncond_pct": 0.556,
+      "excess_vs_uncond_pct": null,
+      "signed_edge_pct": null,
+      "median_ret_cond_pct": null,
+      "direction_win_rate_pct": null,
+      "nw_tstat": null,
+      "nw_tstat_signed": null,
+      "nw_p_two_sided": null,
+      "boot_p_one_sided": null,
+      "episode_start_mean_ret_signed_pct": null,
+      "episode_start_t_signed": null
+    },
+    "full": {
+      "n_signal_days": 359,
+      "n_episodes": 33,
+      "n_total_days": 5077,
+      "coverage_pct": 7.07,
+      "mean_ret_cond_pct": 4.214,
+      "mean_ret_uncond_pct": 1.206,
+      "mean_ret_noncond_pct": 0.977,
+      "excess_vs_uncond_pct": 3.008,
+      "signed_edge_pct": -3.008,
+      "median_ret_cond_pct": 3.108,
+      "direction_win_rate_pct": 41.5,
+      "nw_tstat": 1.184,
+      "nw_tstat_signed": -1.184,
+      "nw_p_two_sided": 0.2366,
+      "boot_p_one_sided": 0.8903,
+      "episode_start_mean_ret_signed_pct": -2.876,
+      "episode_start_t_signed": -1.816
+    },
+    "positive_years_ratio": "6/8",
+    "yearly": [
+      {
+        "year": 2006,
+        "n_days": 32,
+        "cond_ret_pct": 11.68,
+        "uncond_ret_pct": 6.83,
+        "signed_edge_pct": -4.85
+      },
+      {
+        "year": 2007,
+        "n_days": 154,
+        "cond_ret_pct": 7.53,
+        "uncond_ret_pct": 9.05,
+        "signed_edge_pct": 1.52
+      },
+      {
+        "year": 2009,
+        "n_days": 68,
+        "cond_ret_pct": 0.09,
+        "uncond_ret_pct": 5.35,
+        "signed_edge_pct": 5.26
+      },
+      {
+        "year": 2010,
+        "n_days": 12,
+        "cond_ret_pct": 5.18,
+        "uncond_ret_pct": 0.59,
+        "signed_edge_pct": -4.59
+      },
+      {
+        "year": 2013,
+        "n_days": 4,
+        "cond_ret_pct": -1.11,
+        "uncond_ret_pct": 0.47,
+        "signed_edge_pct": 1.58
+      },
+      {
+        "year": 2014,
+        "n_days": 13,
+        "cond_ret_pct": 3.61,
+        "uncond_ret_pct": 3.89,
+        "signed_edge_pct": 0.28
+      },
+      {
+        "year": 2015,
+        "n_days": 71,
+        "cond_ret_pct": -1.13,
+        "uncond_ret_pct": 0.61,
+        "signed_edge_pct": 1.73
+      },
+      {
+        "year": 2019,
+        "n_days": 5,
+        "cond_ret_pct": -10.22,
+        "uncond_ret_pct": 1.0,
+        "signed_edge_pct": 11.21
+      }
+    ],
+    "regimes": {
+      "低波动(vol_20<18%)": {
+        "n_signal_days": 4,
+        "n_episodes": 3,
+        "mean_ret_cond_pct": -2.012,
+        "excess_vs_uncond_pct": -3.218,
+        "signed_edge_pct": 3.218
+      },
+      "中波动(18%~30%)": {
+        "n_signal_days": 139,
+        "n_episodes": 34,
+        "mean_ret_cond_pct": 7.946,
+        "excess_vs_uncond_pct": 6.74,
+        "signed_edge_pct": -6.74
+      },
+      "高波动(vol_20>=30%)": {
+        "n_signal_days": 216,
+        "n_episodes": 22,
+        "mean_ret_cond_pct": 1.927,
+        "excess_vs_uncond_pct": 0.721,
+        "signed_edge_pct": -0.721
+      },
+      "牛市趋势(close>MA200)": {
+        "n_signal_days": 333,
+        "n_episodes": 29,
+        "mean_ret_cond_pct": 4.678,
+        "excess_vs_uncond_pct": 3.473,
+        "signed_edge_pct": -3.473
+      },
+      "熊市/弱势(close<=MA200)": {
+        "n_signal_days": 9,
+        "n_episodes": 2,
+        "mean_ret_cond_pct": -0.095,
+        "excess_vs_uncond_pct": -1.301,
+        "signed_edge_pct": 1.301
+      }
+    },
+    "backtest": {
+      "full": {
+        "label": "full",
+        "n_trades": 28,
+        "exposure_pct": 10.99,
+        "ann_return_pct": 4.59,
+        "buy_hold_ann_return_pct": 12.25,
+        "excess_ann_vs_bh_pct": -7.66,
+        "sharpe_exposure_adjusted": 1.308,
+        "max_drawdown_pct": -31.34,
+        "buy_hold_max_drawdown_pct": -66.79,
+        "avg_trade_ret_pct": 4.223,
+        "trade_win_rate_pct": 60.71
+      },
+      "oos": {
+        "label": "oos",
+        "n_trades": 0
+      }
+    },
+    "engine_assessment": "insufficient_sample",
+    "bh_fdr_q_round": 0.9501
+  },
+  "researcher": {
+    "economic_explanation": "给定数据总体不支持“极端60日动量后20日均值回归”，反而更符合红利低波动量延续的解释。样本内触发后20日平均收益为4.214%，高于无条件均值1.461%和非条件均值1.16%，相对无条件超额为+2.753个百分点，因此按“avoid”方向计算的signed_edge为-2.753个百分点；中位数3.108%也为正，说明并非少数极端均值拉高。红利低波指数的高60日收益可能来自利率或贴现率下行、防御资产重估、机构配置需求及趋势资金跟随，而非单纯的避险抱团透支。在趋势和配置资金流仍占优时，股息率因价格上涨而下降并不足以立即触发反转。原逻辑更适用于拥挤交易已出现边际资金衰竭、估值或利差压缩到极端、并伴随市场风格切换的情形，而单纯的ret_60高阈值并未识别这些条件。",
+    "quality_assessment": "原猜想的方向证据弱且统计上不可靠：条件减无条件的NW t值为1.111，双侧p值0.2667，方向调整后的单边块自助p值为0.8404，BH FDR校正q值为0.9501，均不支持负向超额。虽然episode-start口径的signed均值为-2.876%、signed t为-1.816，方向同样偏向反对原猜想，但独立触发仅33个波段，359个信号日存在重叠，年度6/8为正也不能视为稳健：2013年、2014年和2019年分别只有4、13和5个信号日，而2007年154日及2009年68日的表现明显偏离avoid方向。分状态中，中波动组signed_edge为-6.74%、牛市趋势组为-3.473%，主要样本均在反对追高反指。样本外1430个交易日触发数为0，条件收益和差值均为null，因此预注册的“样本外差值≥0即证伪”规则在数值上未被触发，但也完全没有获得样本外支持；更关键的是，样本内P90阈值在样本外一次都未达到，显示触发标准缺乏跨时期适应性。引擎判定为insufficient_sample是恰当的。avoid回测年化4.59%显著低于买入持有12.25%，年均落后7.66个百分点，平均交易收益4.223%也说明被回避窗口整体仍在上涨；回撤从-66.79%降至-31.34%及 exposure调整Sharpe 1.308主要伴随仅10.99%的暴露，不能据此证明择时阿尔法。",
+    "boundary_conditions": [
+      "趋势与波动状态：在close>MA200的牛市趋势中（333个信号日）和中波动区间（139个信号日），条件收益分别高于无条件均值3.473和6.74个百分点，原反向规律不成立；低波动组虽支持反指方向，但仅4个信号日，熊市/弱势组也仅9个信号日，不能据此界定可靠边界。",
+      "阈值与市场收益机制的非平稳性：24.62%是样本内P90固定阈值，样本内无条件20日均值为1.461%，样本外降至0.556%且样本外零触发，说明该阈值可能只识别样本内特定高涨幅阶段，不能直接外推到不同收益、波动或利率环境。",
+      "样本独立性与触发位置：结论高度依赖33个独立波段及少数年份，重叠信号日会夸大表观样本量；中波动、高波动等状态存在交叉，细分后的方向差异还需要非重叠事件和足够独立波段验证。"
+    ],
+    "follow_up_hypotheses": [
+      "检验反向猜想“红利低波极端60日动量延续”：在close>MA200及中波动状态下，以非重叠触发波段检验ret_60超过阈值后的20日超额收益是否为正，并同时报告相对无条件和相对同期的基准超额，重点核查样本内中波动组+6.74个百分点、牛市组+3.473个百分点的优势能否在滚动样本外复现。",
+      "将均值回归条件从单一涨幅改为“极端动量叠加拥挤或估值透支”：保留ret_60高位条件，再分别加入股息率或股息利差压缩、换手率异常放大、短期波动急升等可预先定义的条件，比较双条件触发与单纯高动量触发的20日收益；只有新增条件能区分衰竭与趋势时，原avoid逻辑才有可检验的经济机制。",
+      "检验阈值自适应与触发覆盖问题：比较固定24.62%阈值和滚动历史分位数阈值在样本外独立波段数、触发覆盖率及方向稳定性上的差异，并预先设置最低独立触发数和最低样本外覆盖要求；回测评价除收益外，应与相同暴露的基准比较，避免把低仓位带来的回撤下降误认为信号有效。"
+    ]
+  },
+  "auditor": {
+    "verdict": "inconclusive",
+    "confidence": 0.97,
+    "falsification_argument": "样本外触发天数和独立波段数均为0，条件20日收益及相对无条件收益差均为null，因此预注册规则“样本外差值大于或等于0即证伪”在形式上无法执行，不能据此直接裁决falsified，但也完全没有任何样本外支持证据。更不利的是，样本内结果显著偏离假设方向：假设为avoid（极端动量后跑输），实际条件组20日平均收益4.214%高于无条件均值1.461%，超额+2.753个百分点，signed_edge=-2.753%，方向调整t值为-1.111、单边自助p=0.8404，呈现动量延续而非均值回归。回测中回避信号年均跑输买入持有7.66个百分点、平均每笔交易收益+4.223%，也直接反驳“追高反指”的避险价值。",
+    "bias_flags": [
+      "样本外零触发，预注册检验无法执行",
+      "样本内方向与假设相反",
+      "多重检验不显著（BH-FDR q=0.9501）",
+      "阈值体制依赖或样本内阈值过拟合（ret_60>0.2462在样本外零覆盖）",
+      "波段集中度与有效独立样本不足（全样本33个波段，多数分段仅2至3个波段）",
+      "牛熊与波动体制混淆（信号93%左右集中在close>MA200的牛市环境）",
+      "回避策略的低暴露与长期beta缺失混淆（回撤下降但年化超额显著为负）"
+    ],
+    "regime_findings": "信号高度集中于牛市趋势和中高波动环境：牛市趋势占333个信号日（29个波段），signed_edge=-3.473%，明确反向；中波动组139日、34个波段，signed_edge=-6.74%，反向最强；高波动组216日、22个波段，signed_edge=-0.721%，同样反向。支持猜想的低波动组（4日、3波段，signed_edge=+3.218%）和熊市弱势组（9日、2波段，signed_edge=+1.301%）样本极小，不足采信。分年度虽6/8年份signed_edge为正，但2013、2014、2019年分别仅4、13、5个信号日，而主要的2006和2010年反而显著反向（-4.85和-4.59个百分点），2007年154个信号日也反向。整体不存在稳定分段规律。",
+    "what_would_change_verdict": "需重新预注册适配新市场体制的触发阈值（不能沿用导致样本外零触发的0.2462而不作说明），并在独立样本外积累足够触发样本（建议至少30个非重叠独立波段，而非仅统计重叠信号日），使样本外20日平均超额收益显著为负、方向调整Newey-West或块自助检验达到多重检验校正后的显著性，同时在牛市/熊市及不同波动分段不出现系统性方向翻转。在此之前，若后续有效样本外数据可计算且平均超额差值>=0，应严格按预注册规则改判falsified。",
+    "verdict_cn": "证据不足"
+  }
+}
