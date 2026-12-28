@@ -1,0 +1,367 @@
+{
+  "card_id": "HC-0058",
+  "round_no": 8,
+  "created_at": "2026-12-28 00:32:59",
+  "stream": "track",
+  "parent_id": "HC-0018",
+  "track_tag": "精确末2交易日",
+  "target_name": "沪深300",
+  "card": {
+    "title": "月末2交易日窗口",
+    "hypothesis": "当信号条件满足时，目标指数未来5个交易日绝对收益高于无条件均值。",
+    "rationale": "收窄到最后2个交易日触发，聚焦机构月末调仓与资金结算窗口。",
+    "target_index": "000300",
+    "benchmark_index": null,
+    "signal": {
+      "feature": "tdays_to_month_end",
+      "op": "<=",
+      "value": 1.0
+    },
+    "filter_feature": null,
+    "filter_op": null,
+    "filter_value": null,
+    "direction": "long",
+    "horizon": 5,
+    "falsification_rule": "样本外方向边际<=0。",
+    "source_ref": "定向跟踪母卡 HC-0018（精确末2交易日）"
+  },
+  "stats": {
+    "condition_text": "tdays_to_month_end <= 1",
+    "horizon": 5,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "000300 绝对收益",
+    "is": {
+      "n_signal_days": 384,
+      "n_episodes": 192,
+      "n_consecutive_runs": 192,
+      "n_total_days": 3889,
+      "coverage_pct": 9.87,
+      "mean_ret_cond_pct": 1.185,
+      "mean_ret_uncond_pct": 0.296,
+      "mean_ret_noncond_pct": 0.199,
+      "excess_vs_uncond_pct": 0.889,
+      "signed_edge_pct": 0.889,
+      "median_ret_cond_pct": 1.426,
+      "direction_win_rate_pct": 66.41,
+      "nw_tstat": 3.713,
+      "nw_tstat_signed": 3.713,
+      "nw_p_two_sided": 0.0002,
+      "boot_p_one_sided": 0.0025,
+      "episode_start_mean_ret_signed_pct": 1.185,
+      "episode_start_t_signed": 3.944
+    },
+    "oos": {
+      "n_signal_days": 142,
+      "n_episodes": 71,
+      "n_consecutive_runs": 71,
+      "n_total_days": 1445,
+      "coverage_pct": 9.83,
+      "mean_ret_cond_pct": 0.096,
+      "mean_ret_uncond_pct": -0.078,
+      "mean_ret_noncond_pct": -0.097,
+      "excess_vs_uncond_pct": 0.174,
+      "signed_edge_pct": 0.174,
+      "median_ret_cond_pct": -0.085,
+      "direction_win_rate_pct": 48.59,
+      "nw_tstat": 0.75,
+      "nw_tstat_signed": 0.75,
+      "nw_p_two_sided": 0.4535,
+      "boot_p_one_sided": 0.2519,
+      "episode_start_mean_ret_signed_pct": 0.101,
+      "episode_start_t_signed": 0.369
+    },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": 0.531,
+        "n_signal_days": 70,
+        "n_episodes": 35,
+        "boot_p_one_sided": 0.0697
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": -0.18,
+        "n_signal_days": 72,
+        "n_episodes": 36,
+        "boot_p_one_sided": 0.6866
+      }
+    },
+    "full": {
+      "n_signal_days": 526,
+      "n_episodes": 263,
+      "n_consecutive_runs": 263,
+      "n_total_days": 5334,
+      "coverage_pct": 9.86,
+      "mean_ret_cond_pct": 0.891,
+      "mean_ret_uncond_pct": 0.195,
+      "mean_ret_noncond_pct": 0.119,
+      "excess_vs_uncond_pct": 0.696,
+      "signed_edge_pct": 0.696,
+      "median_ret_cond_pct": 0.916,
+      "direction_win_rate_pct": 61.6,
+      "nw_tstat": 3.724,
+      "nw_tstat_signed": 3.724,
+      "nw_p_two_sided": 0.0002,
+      "boot_p_one_sided": 0.0025,
+      "episode_start_mean_ret_signed_pct": 0.893,
+      "episode_start_t_signed": 3.828
+    },
+    "positive_years_ratio": "17/22",
+    "yearly": [
+      {
+        "year": 2005,
+        "n_days": 24,
+        "cond_ret_pct": 0.54,
+        "uncond_ret_pct": -0.0,
+        "signed_edge_pct": 0.54
+      },
+      {
+        "year": 2006,
+        "n_days": 24,
+        "cond_ret_pct": 2.52,
+        "uncond_ret_pct": 1.73,
+        "signed_edge_pct": 0.79
+      },
+      {
+        "year": 2007,
+        "n_days": 24,
+        "cond_ret_pct": 1.26,
+        "uncond_ret_pct": 2.09,
+        "signed_edge_pct": -0.83
+      },
+      {
+        "year": 2008,
+        "n_days": 24,
+        "cond_ret_pct": -0.73,
+        "uncond_ret_pct": -1.9,
+        "signed_edge_pct": 1.16
+      },
+      {
+        "year": 2009,
+        "n_days": 24,
+        "cond_ret_pct": 4.67,
+        "uncond_ret_pct": 1.37,
+        "signed_edge_pct": 3.31
+      },
+      {
+        "year": 2010,
+        "n_days": 24,
+        "cond_ret_pct": 0.57,
+        "uncond_ret_pct": -0.15,
+        "signed_edge_pct": 0.72
+      },
+      {
+        "year": 2011,
+        "n_days": 24,
+        "cond_ret_pct": 1.1,
+        "uncond_ret_pct": -0.58,
+        "signed_edge_pct": 1.68
+      },
+      {
+        "year": 2012,
+        "n_days": 24,
+        "cond_ret_pct": 1.37,
+        "uncond_ret_pct": 0.2,
+        "signed_edge_pct": 1.17
+      },
+      {
+        "year": 2013,
+        "n_days": 24,
+        "cond_ret_pct": 0.65,
+        "uncond_ret_pct": -0.18,
+        "signed_edge_pct": 0.83
+      },
+      {
+        "year": 2014,
+        "n_days": 24,
+        "cond_ret_pct": 2.06,
+        "uncond_ret_pct": 1.0,
+        "signed_edge_pct": 1.06
+      },
+      {
+        "year": 2015,
+        "n_days": 24,
+        "cond_ret_pct": 0.07,
+        "uncond_ret_pct": 0.06,
+        "signed_edge_pct": 0.01
+      },
+      {
+        "year": 2016,
+        "n_days": 24,
+        "cond_ret_pct": 1.01,
+        "uncond_ret_pct": -0.01,
+        "signed_edge_pct": 1.02
+      },
+      {
+        "year": 2017,
+        "n_days": 24,
+        "cond_ret_pct": 0.47,
+        "uncond_ret_pct": 0.43,
+        "signed_edge_pct": 0.04
+      },
+      {
+        "year": 2018,
+        "n_days": 24,
+        "cond_ret_pct": -1.04,
+        "uncond_ret_pct": -0.6,
+        "signed_edge_pct": -0.44
+      },
+      {
+        "year": 2019,
+        "n_days": 24,
+        "cond_ret_pct": 1.42,
+        "uncond_ret_pct": 0.69,
+        "signed_edge_pct": 0.73
+      },
+      {
+        "year": 2020,
+        "n_days": 24,
+        "cond_ret_pct": 3.02,
+        "uncond_ret_pct": 0.61,
+        "signed_edge_pct": 2.41
+      },
+      {
+        "year": 2021,
+        "n_days": 24,
+        "cond_ret_pct": 0.11,
+        "uncond_ret_pct": -0.19,
+        "signed_edge_pct": 0.3
+      },
+      {
+        "year": 2022,
+        "n_days": 24,
+        "cond_ret_pct": 0.73,
+        "uncond_ret_pct": -0.39,
+        "signed_edge_pct": 1.12
+      },
+      {
+        "year": 2023,
+        "n_days": 24,
+        "cond_ret_pct": -0.42,
+        "uncond_ret_pct": -0.32,
+        "signed_edge_pct": -0.1
+      },
+      {
+        "year": 2024,
+        "n_days": 24,
+        "cond_ret_pct": 0.48,
+        "uncond_ret_pct": 0.32,
+        "signed_edge_pct": 0.16
+      },
+      {
+        "year": 2025,
+        "n_days": 24,
+        "cond_ret_pct": 0.03,
+        "uncond_ret_pct": 0.48,
+        "signed_edge_pct": -0.45
+      },
+      {
+        "year": 2026,
+        "n_days": 22,
+        "cond_ret_pct": -0.39,
+        "uncond_ret_pct": -0.38,
+        "signed_edge_pct": -0.01
+      }
+    ],
+    "regimes": {
+      "低波动(vol_20<18%)": {
+        "n_signal_days": 250,
+        "n_episodes": 129,
+        "mean_ret_cond_pct": 0.692,
+        "excess_vs_uncond_pct": 0.497,
+        "signed_edge_pct": 0.497
+      },
+      "中波动(18%~30%)": {
+        "n_signal_days": 176,
+        "n_episodes": 94,
+        "mean_ret_cond_pct": 1.113,
+        "excess_vs_uncond_pct": 0.918,
+        "signed_edge_pct": 0.918
+      },
+      "高波动(vol_20>=30%)": {
+        "n_signal_days": 98,
+        "n_episodes": 51,
+        "mean_ret_cond_pct": 0.895,
+        "excess_vs_uncond_pct": 0.701,
+        "signed_edge_pct": 0.701
+      },
+      "牛市趋势(close>MA200)": {
+        "n_signal_days": 276,
+        "n_episodes": 140,
+        "mean_ret_cond_pct": 1.173,
+        "excess_vs_uncond_pct": 0.979,
+        "signed_edge_pct": 0.979
+      },
+      "熊市/弱势(close<=MA200)": {
+        "n_signal_days": 230,
+        "n_episodes": 117,
+        "mean_ret_cond_pct": 0.617,
+        "excess_vs_uncond_pct": 0.422,
+        "signed_edge_pct": 0.422
+      }
+    },
+    "backtest": {
+      "full": {
+        "label": "full",
+        "n_trades": 263,
+        "exposure_pct": 24.63,
+        "ann_return_pct": 8.98,
+        "buy_hold_ann_return_pct": 6.48,
+        "excess_ann_vs_bh_pct": 2.5,
+        "sharpe_exposure_adjusted": 1.734,
+        "max_drawdown_pct": -28.8,
+        "buy_hold_max_drawdown_pct": -72.3,
+        "avg_trade_ret_pct": 0.793,
+        "trade_win_rate_pct": 61.6,
+        "random_timing_avg_trade_ret_pct": 0.084,
+        "avg_trade_excess_vs_random_pct": 0.709,
+        "beat_random_pct": 100.0
+      },
+      "oos": {
+        "label": "oos",
+        "n_trades": 72,
+        "exposure_pct": 24.76,
+        "ann_return_pct": 0.63,
+        "buy_hold_ann_return_pct": -4.73,
+        "excess_ann_vs_bh_pct": 5.35,
+        "sharpe_exposure_adjusted": 0.477,
+        "max_drawdown_pct": -21.39,
+        "buy_hold_max_drawdown_pct": -45.6,
+        "avg_trade_ret_pct": 0.108,
+        "trade_win_rate_pct": 48.61,
+        "random_timing_avg_trade_ret_pct": -0.198,
+        "avg_trade_excess_vs_random_pct": 0.306,
+        "beat_random_pct": 87.8
+      }
+    },
+    "engine_assessment": "direction_confirmed_is_oos",
+    "bh_fdr_q_round": 0.0462,
+    "bh_fdr_q_oos": 0.642,
+    "bh_fdr_q_all_full": 0.0462,
+    "bh_fdr_q_all_oos": 0.642
+  },
+  "auditor": {
+    "verdict": "inconclusive",
+    "verdict_cn": "证据不足",
+    "confidence": 0.92,
+    "falsification_argument": "末2日较末3日无邻域增强：OOS边际降至0.174%，p=0.2519，后半段-0.18%。回测OOS单笔均收益仅0.001%、胜率47.89%，虽比随机基准-0.198%高0.199个百分点，绝对收益却近乎归零。严格因OOS边际仍微正未判falsified。 ｜ 组级核心证伪理由：所有变体全样本显著性主要由IS贡献，OOS单边p均≥0.1446、样本外FDR_q≥0.374，且除0060外后半段普遍转负。邻域收缩未增强OOS，月初窗口与0060交易基准均出现负向证据；虽多数卡OOS边际微正、未触发预注册硬证伪线，但远不足以支持conditional或robust_candidate。",
+    "bias_flags": [
+      "样本内收益主导全样本显著性与低FDR",
+      "多重变体及参数邻域检验后的样本外校正不显著",
+      "信号日在持有期内重叠，信号日数高于独立波段数",
+      "OOS前后半段不稳定，后段普遍衰减或反转",
+      "牛熊与波动分段表现差异大，条件筛选未带来OOS增益"
+    ],
+    "regime_findings": "全样本正边际更多见于中波动和牛市，但月末变体在熊市分段仍有正边际，并非纯牛市beta；OOS前半段普遍为正，后半段除0062微正外全部转负，0062自身前半段亦为负，时段不稳定明显。",
+    "what_would_change_verdict": "停止将本组作为可交易候选推进，月初窗口HC-0060停止跟踪。仅保留HC-0057做低成本前向观察，预注册固定tdays_to_month_end<=2与5日持有，不再随邻域调参；需新增前向独立波段≥30个、前向边际>0且单边p<0.05，同时确认非仅由单一牛熊阶段贡献后，才重新评估conditional。"
+  },
+  "researcher": {
+    "economic_explanation": "收紧至末2日未增强，OOS边际降至0.174%，中位数-0.085%、胜率48.59%。 ｜ 方向机制评估：月末效应不依赖单一精确阈值：末3日、末2日、末日及10日口径OOS边际均为正，但较IS均缩水逾六成，且后半段OOS全部转负，更像月末前短暂配置效应的衰减而非跨月动量延续；收紧窗口未增强，月初动量被证伪，牛市过滤也未改善OOS边际。",
+    "quality_assessment": "参数邻域敏感性：邻域未呈现单点尖峰，但呈一致性衰减：月末窗口由末3日缩至末2日、末日，OOS边际由0.262%降至0.174%、0.169%，OOS后半段全部转负；拉长至10日边际0.281%仍不显著且后半段-0.132%；移至月初前2日直接反转为-0.108%。邻域方向大体连续，但样本外强度整体塌陷。",
+    "boundary_conditions": [],
+    "follow_up_hypotheses": [
+      "停止将本组作为可交易候选推进，月初窗口HC-0060停止跟踪。仅保留HC-0057做低成本前向观察，预注册固定tdays_to_month_end<=2与5日持有，不再随邻域调参；需新增前向独立波段≥30个、前向边际>0且单边p<0.05，同时确认非仅由单一牛熊阶段贡献后，才重新评估conditional。"
+    ]
+  }
+}

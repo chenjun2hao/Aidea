@@ -24,9 +24,14 @@
   },
   "stats": {
     "condition_text": "volume_ratio_20 >= 0.3224 且 ret_5 <= -0.05039",
+    "horizon": 10,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "399006 绝对收益",
     "is": {
       "n_signal_days": 6,
       "n_episodes": 5,
+      "n_consecutive_runs": 5,
       "n_total_days": 2575,
       "coverage_pct": 0.23,
       "mean_ret_cond_pct": 3.099,
@@ -46,6 +51,7 @@
     "oos": {
       "n_signal_days": 3,
       "n_episodes": 3,
+      "n_consecutive_runs": 3,
       "n_total_days": 1440,
       "coverage_pct": 0.21,
       "mean_ret_cond_pct": 6.281,
@@ -62,9 +68,26 @@
       "episode_start_mean_ret_signed_pct": 6.281,
       "episode_start_t_signed": null
     },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": 7.522,
+        "n_signal_days": 1,
+        "n_episodes": 1,
+        "boot_p_one_sided": null
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": 5.382,
+        "n_signal_days": 2,
+        "n_episodes": 2,
+        "boot_p_one_sided": null
+      }
+    },
     "full": {
       "n_signal_days": 9,
       "n_episodes": 8,
+      "n_consecutive_runs": 8,
       "n_total_days": 4015,
       "coverage_pct": 0.22,
       "mean_ret_cond_pct": 4.16,
@@ -132,7 +155,10 @@
         "max_drawdown_pct": -4.57,
         "buy_hold_max_drawdown_pct": -69.74,
         "avg_trade_ret_pct": 4.314,
-        "trade_win_rate_pct": 87.5
+        "trade_win_rate_pct": 87.5,
+        "random_timing_avg_trade_ret_pct": 0.336,
+        "avg_trade_excess_vs_random_pct": 3.978,
+        "beat_random_pct": 95.6
       },
       "oos": {
         "label": "oos",
@@ -145,11 +171,17 @@
         "max_drawdown_pct": -4.57,
         "buy_hold_max_drawdown_pct": -57.05,
         "avg_trade_ret_pct": 6.181,
-        "trade_win_rate_pct": 100.0
+        "trade_win_rate_pct": 100.0,
+        "random_timing_avg_trade_ret_pct": -0.117,
+        "avg_trade_excess_vs_random_pct": 6.298,
+        "beat_random_pct": 95.8
       }
     },
     "engine_assessment": "insufficient_sample",
-    "bh_fdr_q_round": 0.02
+    "bh_fdr_q_round": 0.0462,
+    "bh_fdr_q_oos": null,
+    "bh_fdr_q_all_full": 0.0462,
+    "bh_fdr_q_all_oos": null
   },
   "researcher": {
     "economic_explanation": "原猜想的行为金融机制是合理的：5日急跌对应短期过度反应、止损盘和杠杆资金被动减仓，若同时出现显著放量，可能意味着最后一批被迫卖出者集中成交，后续卖压枯竭后由抄底资金和空头回补推动10日尺度的超跌反弹。样本内条件组平均收益3.099%、超额2.462%，样本外平均收益6.281%、超额6.307%，方向上均与该机制一致，且全样本中位数4.378%高于均值中的常见右尾依赖形态所暗示的水平、胜率88.89%，并非只靠单次极端正收益支撑。但替代解释同样重要：触发条件本身筛选的是极端下跌状态，反弹可能主要来自高波动状态下的均值回归、beta风险补偿或特定政策救助事件，而非成交量门槛独有的增量信息；目前缺少“仅ret_5触发”与“仅放量触发”的对照，无法证明量价交互项的必要性。此外，volume_ratio_20 >= 0.3224 的数值低于1，与文字描述中的“较20日均量放大”存在表面不一致，若该变量不是通常意义上的当日成交量/20日均量，则所谓流动性耗尽的解释需要先核对指标定义。",
@@ -166,9 +198,9 @@
     ]
   },
   "auditor": {
-    "verdict": "falsified",
+    "verdict": "inconclusive",
     "confidence": 0.94,
-    "falsification_argument": "严格对照预注册规则即未通过检验：规则明确要求独立episode数不少于15个，且样本外须按非重叠episode起点计算超额收益与Newey-West t值。实际样本外仅有3个独立episode（3个信号日），样本内也仅5个，全样本合计仅8个，远低于15的下限；样本外episode起点均值虽为+6.281%，但episode_start_t_signed为null，非重叠口径下的t>1.65条件无法成立。所展示的OOS nw_tstat=6.77、nw_p_two_sided=0.0仅基于3个观测，却给出正态近似下的极小p值（若按极小自由度t分布，双尾p不可能为0），属于小样本统计量失真。引擎亦自评insufficient_sample。此外，触发阈值精确到P10=-0.05039与volume_ratio_20>=0.3224这类四位小数分位点，存在阈值挖掘与多重检验隐患；bh_fdr_q_round=0.02处于2%边界，且无法抵消独立样本量不足。",
+    "falsification_argument": "[系统硬约束复核：全样本或样本外信号日/非重叠独立波段低于最小门槛，样本不足以支持证伪，由 falsified 降为 inconclusive] 严格对照预注册规则即未通过检验：规则明确要求独立episode数不少于15个，且样本外须按非重叠episode起点计算超额收益与Newey-West t值。实际样本外仅有3个独立episode（3个信号日），样本内也仅5个，全样本合计仅8个，远低于15的下限；样本外episode起点均值虽为+6.281%，但episode_start_t_signed为null，非重叠口径下的t>1.65条件无法成立。所展示的OOS nw_tstat=6.77、nw_p_two_sided=0.0仅基于3个观测，却给出正态近似下的极小p值（若按极小自由度t分布，双尾p不可能为0），属于小样本统计量失真。引擎亦自评insufficient_sample。此外，触发阈值精确到P10=-0.05039与volume_ratio_20>=0.3224这类四位小数分位点，存在阈值挖掘与多重检验隐患；bh_fdr_q_round=0.02处于2%边界，且无法抵消独立样本量不足。",
     "bias_flags": [
       "小样本/独立episode严重不足",
       "预注册样本外检验未通过",
@@ -180,6 +212,7 @@
     ],
     "regime_findings": "分波动与牛熊分段均为正超额，未出现方向翻转：低/中/高波动超额分别为+3.402%、+5.268%、+3.318%，牛/熊分别为+2.78%、+4.251%。但这些分段统计对应的是全样本（信号日合计9、episode合计8），各桶独立episode仅1~6个，且episode集中在高波动（5/8）与熊市/弱势（6/8），更像极端高波动恐慌事件的偶发表现而非跨体制稳健规律。yearly为空、positive_years_ratio为'0/0'，完全无法检验分年度稳定性或排除收益由个别年份/单次危机驱动。回测全样本年化2.04%低于买入持有5.02%（超额-2.97%），仅约2%的持仓暴露使sharpe_exposure_adjusted高达4.238缺乏可投资意义。",
     "what_would_change_verdict": "在完全样本外（最好为新的前瞻区间）积累至少15个非重叠独立episode（全样本与样本外均满足预注册下限），并直接基于非重叠episode起点的10日超额收益计算出有限的Newey-West t值>1.65且均值>0；同时补充非空的分年度结果、确认收益非个别年份或单一危机事件贡献，并经严格多重检验校正（q值显著低于0.02而非贴边）后，才可将裁决上调为inconclusive或conditional；若要达到robust_candidate，还需在牛熊与高低波动各体制下保持足够独立样本且无方向翻转。",
-    "verdict_cn": "已证伪"
+    "verdict_cn": "证据不足",
+    "guardrail_downgraded_from": "falsified"
   }
 }

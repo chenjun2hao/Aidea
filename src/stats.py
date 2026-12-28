@@ -74,12 +74,18 @@ def _segment_metrics(fwd: pd.Series, mask: pd.Series, direction: str, horizon: i
     yv, mv = y[valid], m[valid]
     n_days = int(mv.sum())
 
-    # 连续触发的独立波段数（防止把一次持续半年的行情算作上百个独立样本）
-    m_idx = pd.Series(m, index=fwd.index).fillna(False)
-    starts = m_idx & (~m_idx.shift(1, fill_value=False))
-    n_episodes = int(starts.sum())
-    ep_entry_dates = fwd.index[starts.values]
-    ep_rets = fwd.reindex(ep_entry_dates).dropna().values
+    # 非重叠独立波段数：连续触发合并为一段，且与上一保留波段间隔不足 horizon 的段一并合并，
+    # 防止持有窗口重叠的收益被当作多个独立样本。
+    m_bool = np.nan_to_num(m.astype(float), nan=0.0).astype(bool)
+    m_bool &= np.isfinite(y)
+    run_starts = np.flatnonzero(m_bool & ~np.r_[False, m_bool[:-1]])
+    n_runs = int(len(run_starts))
+    keep_starts: list[int] = []
+    for s in run_starts:
+        if not keep_starts or s >= keep_starts[-1] + horizon:
+            keep_starts.append(int(s))
+    n_episodes = len(keep_starts)
+    ep_rets = y[keep_starts] if keep_starts else np.array([], dtype=float)
 
     mean_cond = float(np.mean(yv[mv])) if n_days else float("nan")
     mean_uncond = float(np.mean(yv)) if len(yv) else float("nan")
@@ -97,6 +103,7 @@ def _segment_metrics(fwd: pd.Series, mask: pd.Series, direction: str, horizon: i
     return {
         "n_signal_days": n_days,
         "n_episodes": n_episodes,
+        "n_consecutive_runs": n_runs,
         "n_total_days": int(valid.sum()),
         "coverage_pct": round(100.0 * n_days / max(len(yv), 1), 2),
         "mean_ret_cond_pct": round(100 * mean_cond, 3) if np.isfinite(mean_cond) else None,
@@ -137,7 +144,9 @@ def _nonoverlap_backtest(close: pd.Series, mask: pd.Series, horizon: int, cost_b
         else:
             i += 1
 
-    def summarize(sub_pos, sub_rets, sub_trades, label):
+    date_index_vals = close.values
+
+    def summarize(sub_pos, sub_rets, sub_trades, label, sub_date_vals, rng):
         if sub_trades.empty:
             return {"label": label, "n_trades": 0}
         exposure = float(sub_pos.mean())
@@ -151,9 +160,34 @@ def _nonoverlap_backtest(close: pd.Series, mask: pd.Series, horizon: int, cost_b
         sharpe = float(daily_s.mean() / daily_s.std() * np.sqrt(252)) if daily_s.std() > 0 else float("nan")
         max_dd = float((strat_eq / strat_eq.cummax() - 1).min())
         bh_dd = float((bh_eq / bh_eq.cummax() - 1).min())
+        ntr = int(len(sub_trades))
+        avg_ret = float(sub_trades["ret"].mean())
+        rand_means = []
+        L = len(sub_date_vals)
+        max_start = L - horizon - 1
+        if max_start >= 0 and ntr * horizon <= L:
+            all_rets = sub_date_vals[horizon : horizon + max_start + 1] / sub_date_vals[: max_start + 1] - 1.0 - cost
+            for _ in range(500):
+                used = np.zeros(max_start + 1, dtype=bool)
+                chosen: list[int] = []
+                for st in rng.permutation(max_start + 1):
+                    st = int(st)
+                    if not used[st]:
+                        chosen.append(st)
+                        used[st : st + horizon] = True
+                        if len(chosen) == ntr:
+                            break
+                if len(chosen) == ntr:
+                    rand_means.append(float(all_rets[chosen].mean()))
+        if rand_means:
+            rmean = round(100 * float(np.mean(rand_means)), 3)
+            beat_p = round(float(np.mean(np.array(rand_means) < avg_ret)), 4)
+            vs_rand = round(100 * (avg_ret - float(np.mean(rand_means))), 3)
+        else:
+            rmean, beat_p, vs_rand = None, None, None
         return {
             "label": label,
-            "n_trades": int(len(sub_trades)),
+            "n_trades": ntr,
             "exposure_pct": round(100 * exposure, 2),
             "ann_return_pct": round(100 * ann_strat, 2),
             "buy_hold_ann_return_pct": round(100 * ann_bh, 2),
@@ -161,15 +195,20 @@ def _nonoverlap_backtest(close: pd.Series, mask: pd.Series, horizon: int, cost_b
             "sharpe_exposure_adjusted": round(sharpe / np.sqrt(max(exposure, 0.01)), 3),
             "max_drawdown_pct": round(100 * max_dd, 2),
             "buy_hold_max_drawdown_pct": round(100 * bh_dd, 2),
-            "avg_trade_ret_pct": round(100 * float(sub_trades["ret"].mean()), 3),
+            "avg_trade_ret_pct": round(100 * avg_ret, 3),
             "trade_win_rate_pct": round(100 * float((sub_trades["ret"] > 0).mean()), 2),
+            "random_timing_avg_trade_ret_pct": rmean,
+            "avg_trade_excess_vs_random_pct": vs_rand,
+            "beat_random_pct": round(100 * beat_p, 1) if beat_p is not None else None,
         }
 
+    bt_rng = np.random.default_rng(2026)
     tr_df = pd.DataFrame(trades, columns=["entry", "exit", "ret"])
-    full = summarize(hold, rets, tr_df, "full")
+    full = summarize(hold, rets, tr_df, "full", date_index_vals, bt_rng)
     oos_mask = hold.index >= oos_start
-    oos_tr = tr_df[tr_df["entry"] >= oos_start] if not tr_df.empty else tr_df
-    oos = summarize(hold.loc[oos_mask], rets.loc[oos_mask], oos_tr, "oos")
+    # OOS 交易笔数包含所有持仓期与 OOS 相交的交易，与 OOS 净值区间口径保持一致
+    oos_tr = tr_df[tr_df["exit"] >= oos_start] if not tr_df.empty else tr_df
+    oos = summarize(hold.loc[oos_mask], rets.loc[oos_mask], oos_tr, "oos", date_index_vals[oos_mask], bt_rng)
     return {"full": full, "oos": oos}
 
 
@@ -189,11 +228,18 @@ def _bh_qvalues(pvals: list[float | None]) -> list[float | None]:
     return out
 
 
-def evaluate_card(card, close: pd.Series, feat: pd.DataFrame, oos_start: pd.Timestamp, cfg: dict, seed_offset: int = 0) -> dict:
+def evaluate_card(card, close: pd.Series, feat: pd.DataFrame, oos_start: pd.Timestamp, cfg: dict, seed_offset: int = 0, bench_close: pd.Series | None = None) -> dict:
     rcfg = cfg["round"]
     horizon = int(card.horizon)
-    # t 日收盘确认信号，收益区间 (t, t+horizon]
-    fwd = close.shift(-horizon) / close - 1.0
+    # t 日收盘确认信号，收益区间 (t, t+horizon]；若指定基准指数则计算相对财富比值的收益
+    bench = None
+    if bench_close is not None and getattr(card, "benchmark_index", None):
+        bench = bench_close.reindex(close.index).ffill()
+        price_series = close / bench
+    else:
+        bench = None
+        price_series = close
+    fwd = price_series.shift(-horizon) / price_series - 1.0
     cond = eval_condition(feat[card.signal.feature], card.signal.op, card.signal.value)
     cond_str = format_condition(card.signal.feature, card.signal.op, card.signal.value)
     if card.filter_feature:
@@ -244,11 +290,36 @@ def evaluate_card(card, close: pd.Series, feat: pd.DataFrame, oos_start: pd.Time
             "signed_edge_pct": m["signed_edge_pct"],
         }
 
-    bt = _nonoverlap_backtest(close, cond, horizon, float(rcfg.get("cost_bps", 10)), oos_start)
+    bt = _nonoverlap_backtest(price_series, cond, horizon, float(rcfg.get("cost_bps", 10)), oos_start)
+
+    # OOS 前后半段切分（检验样本外内部是否随时间衰减/反转）
+    oos_dates = fwd.index[fwd.index >= oos_start]
+    oos_halves = {}
+    if len(oos_dates) >= 100:
+        mid_dt = oos_dates[len(oos_dates) // 2]
+        for lbl, sub_idx in [
+            ("oos_first_half", fwd.index[(fwd.index >= oos_start) & (fwd.index < mid_dt)]),
+            ("oos_second_half", fwd.index[fwd.index >= mid_dt]),
+        ]:
+            sm = _segment_metrics(fwd.loc[sub_idx], cond.loc[sub_idx], card.direction, horizon, max(100, reps // 2), rng)
+            oos_halves[lbl] = {
+                "range": f"{sub_idx.min().strftime('%Y-%m-%d')}~{sub_idx.max().strftime('%Y-%m-%d')}",
+                "signed_edge_pct": sm["signed_edge_pct"],
+                "n_signal_days": sm["n_signal_days"],
+                "n_episodes": sm["n_episodes"],
+                "boot_p_one_sided": sm["boot_p_one_sided"],
+            }
 
     min_full = int(rcfg.get("min_samples_full", 25))
     min_oos = int(rcfg.get("min_samples_oos", 12))
-    if full_m["n_signal_days"] < min_full or oos_m["n_signal_days"] < min_oos:
+    min_ep_full = int(rcfg.get("min_episodes_full", 10))
+    min_ep_oos = int(rcfg.get("min_episodes_oos", 8))
+    if (
+        full_m["n_signal_days"] < min_full
+        or oos_m["n_signal_days"] < min_oos
+        or full_m["n_episodes"] < min_ep_full
+        or oos_m["n_episodes"] < min_ep_oos
+    ):
         engine_assessment = "insufficient_sample"
     elif (is_m["signed_edge_pct"] or 0) > 0 and (oos_m["signed_edge_pct"] or 0) > 0:
         engine_assessment = "direction_confirmed_is_oos"
@@ -259,8 +330,13 @@ def evaluate_card(card, close: pd.Series, feat: pd.DataFrame, oos_start: pd.Time
 
     return {
         "condition_text": cond_str,
+        "horizon": horizon,
+        "cost_bps": float(rcfg.get("cost_bps", 10)),
+        "bootstrap_reps": reps,
+        "return_basis": f"相对 {getattr(card, 'benchmark_index', None)} 的超额收益" if bench is not None else f"{getattr(card, 'target_index', '')} 绝对收益",
         "is": is_m,
         "oos": oos_m,
+        "oos_halves": oos_halves,
         "full": full_m,
         "positive_years_ratio": f"{pos_years}/{len(yearly)}",
         "yearly": yearly,
@@ -270,8 +346,22 @@ def evaluate_card(card, close: pd.Series, feat: pd.DataFrame, oos_start: pd.Time
     }
 
 
-def attach_multiple_testing(records: list[dict]) -> None:
-    pvals = [r["stats"]["full"].get("boot_p_one_sided") for r in records]
-    qs = _bh_qvalues(pvals)
-    for r, q in zip(records, qs):
+def attach_multiple_testing(records: list[dict], all_records: list[dict] | None = None) -> None:
+    """同时计算批内 BH-FDR 与跨轮累计 BH-FDR（若有 all_records）。"""
+    qs = _bh_qvalues([r["stats"]["full"].get("boot_p_one_sided") for r in records])
+    oos_qs = _bh_qvalues([r["stats"]["oos"].get("boot_p_one_sided") for r in records])
+    for r, q, oq in zip(records, qs, oos_qs):
         r["stats"]["bh_fdr_q_round"] = q
+        r["stats"]["bh_fdr_q_oos"] = oq
+
+    if all_records is not None:
+        cum_full = _bh_qvalues([r["stats"]["full"].get("boot_p_one_sided") for r in all_records])
+        cum_oos = _bh_qvalues([r["stats"]["oos"].get("boot_p_one_sided") for r in all_records])
+        cum_by_id = {
+            r["card_id"]: (qf, qo)
+            for r, qf, qo in zip(all_records, cum_full, cum_oos)
+        }
+        for r in records:
+            qf, qo = cum_by_id.get(r["card_id"], (None, None))
+            r["stats"]["bh_fdr_q_all_full"] = qf
+            r["stats"]["bh_fdr_q_all_oos"] = qo

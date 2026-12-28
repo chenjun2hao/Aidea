@@ -24,9 +24,14 @@
   },
   "stats": {
     "condition_text": "ret_60 > 0.2787",
+    "horizon": 20,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "000300 绝对收益",
     "is": {
       "n_signal_days": 383,
-      "n_episodes": 29,
+      "n_episodes": 16,
+      "n_consecutive_runs": 29,
       "n_total_days": 3889,
       "coverage_pct": 9.85,
       "mean_ret_cond_pct": 4.171,
@@ -40,12 +45,13 @@
       "nw_tstat_signed": -1.512,
       "nw_p_two_sided": 0.1306,
       "boot_p_one_sided": 0.9177,
-      "episode_start_mean_ret_signed_pct": -4.474,
-      "episode_start_t_signed": -2.796
+      "episode_start_mean_ret_signed_pct": -4.293,
+      "episode_start_t_signed": -1.854
     },
     "oos": {
       "n_signal_days": 0,
       "n_episodes": 0,
+      "n_consecutive_runs": 0,
       "n_total_days": 1430,
       "coverage_pct": 0.0,
       "mean_ret_cond_pct": null,
@@ -62,9 +68,26 @@
       "episode_start_mean_ret_signed_pct": null,
       "episode_start_t_signed": null
     },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": null,
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "boot_p_one_sided": null
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": null,
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "boot_p_one_sided": null
+      }
+    },
     "full": {
       "n_signal_days": 383,
-      "n_episodes": 29,
+      "n_episodes": 16,
+      "n_consecutive_runs": 29,
       "n_total_days": 5319,
       "coverage_pct": 7.2,
       "mean_ret_cond_pct": 4.171,
@@ -78,8 +101,8 @@
       "nw_tstat_signed": -1.692,
       "nw_p_two_sided": 0.0907,
       "boot_p_one_sided": 0.9327,
-      "episode_start_mean_ret_signed_pct": -4.474,
-      "episode_start_t_signed": -2.796
+      "episode_start_mean_ret_signed_pct": -4.293,
+      "episode_start_t_signed": -1.854
     },
     "positive_years_ratio": "4/6",
     "yearly": [
@@ -129,28 +152,28 @@
     "regimes": {
       "低波动(vol_20<18%)": {
         "n_signal_days": 20,
-        "n_episodes": 3,
+        "n_episodes": 2,
         "mean_ret_cond_pct": 12.991,
         "excess_vs_uncond_pct": 12.17,
         "signed_edge_pct": -12.17
       },
       "中波动(18%~30%)": {
         "n_signal_days": 187,
-        "n_episodes": 31,
+        "n_episodes": 19,
         "mean_ret_cond_pct": 4.345,
         "excess_vs_uncond_pct": 3.524,
         "signed_edge_pct": -3.524
       },
       "高波动(vol_20>=30%)": {
         "n_signal_days": 176,
-        "n_episodes": 21,
+        "n_episodes": 13,
         "mean_ret_cond_pct": 2.983,
         "excess_vs_uncond_pct": 2.161,
         "signed_edge_pct": -2.161
       },
       "牛市趋势(close>MA200)": {
         "n_signal_days": 374,
-        "n_episodes": 28,
+        "n_episodes": 15,
         "mean_ret_cond_pct": 4.322,
         "excess_vs_uncond_pct": 3.501,
         "signed_edge_pct": -3.501
@@ -175,7 +198,10 @@
         "max_drawdown_pct": -32.93,
         "buy_hold_max_drawdown_pct": -72.3,
         "avg_trade_ret_pct": 3.713,
-        "trade_win_rate_pct": 69.23
+        "trade_win_rate_pct": 69.23,
+        "random_timing_avg_trade_ret_pct": 0.844,
+        "avg_trade_excess_vs_random_pct": 2.869,
+        "beat_random_pct": 97.6
       },
       "oos": {
         "label": "oos",
@@ -183,7 +209,10 @@
       }
     },
     "engine_assessment": "insufficient_sample",
-    "bh_fdr_q_round": 0.9327
+    "bh_fdr_q_round": 1.0,
+    "bh_fdr_q_oos": null,
+    "bh_fdr_q_all_full": 1.0,
+    "bh_fdr_q_all_oos": null
   },
   "researcher": {
     "economic_explanation": "结果整体更符合中期趋势延续，而非极端动量后的20日反转。触发时未来20日条件均值为4.171%，高于无条件均值1.243%，方向调整超额收益为-2.927%，中位数也达到4.439%，方向胜率仅34.73%。从机制上看，60日上涨超过27.87%往往出现在政策、流动性或风险偏好驱动的再定价阶段，增量资金、机构顺势配置和投资者反应不足可继续推动趋势；触发阈值并不必然意味着买盘衰竭或预期透支完成。374个信号日处于close>MA200状态，说明样本主要是在牛市趋势中筛出了强势延续段。获利了结和拥挤平仓可能引发少数阶段性急跌，例如2019年条件收益为-8.11%，但这种尾部事件不足以转化为稳定的条件均值反转。以波段起点观察时，方向调整收益为-4.474%、t值为-2.796，同样偏向触发后继续上涨，表明刚进入极端动量区通常不是 exhaustion 终点。回测中回撤由买入持有的-72.3%降至-31.58%，但年化超额仅0.31个百分点，更像是低仓位和路径选择带来的风险暴露差异，不能反向证明触发后平均收益为负。",

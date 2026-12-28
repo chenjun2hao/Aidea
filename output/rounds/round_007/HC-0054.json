@@ -24,9 +24,14 @@
   },
   "stats": {
     "condition_text": "pe_ratio_300_div <= 1.305 且 pe_pctile_250 >= 0.888",
+    "horizon": 40,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "H30269 绝对收益",
     "is": {
       "n_signal_days": 211,
-      "n_episodes": 13,
+      "n_episodes": 5,
+      "n_consecutive_runs": 13,
       "n_total_days": 3647,
       "coverage_pct": 5.79,
       "mean_ret_cond_pct": 0.969,
@@ -40,12 +45,13 @@
       "nw_tstat_signed": 1.235,
       "nw_p_two_sided": 0.217,
       "boot_p_one_sided": 0.1347,
-      "episode_start_mean_ret_signed_pct": -2.164,
-      "episode_start_t_signed": -2.016
+      "episode_start_mean_ret_signed_pct": -1.915,
+      "episode_start_t_signed": -1.201
     },
     "oos": {
       "n_signal_days": 0,
       "n_episodes": 0,
+      "n_consecutive_runs": 0,
       "n_total_days": 1410,
       "coverage_pct": 0.0,
       "mean_ret_cond_pct": null,
@@ -62,9 +68,26 @@
       "episode_start_mean_ret_signed_pct": null,
       "episode_start_t_signed": null
     },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": null,
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "boot_p_one_sided": null
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": null,
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "boot_p_one_sided": null
+      }
+    },
     "full": {
       "n_signal_days": 211,
-      "n_episodes": 13,
+      "n_episodes": 5,
+      "n_consecutive_runs": 13,
       "n_total_days": 5057,
       "coverage_pct": 4.17,
       "mean_ret_cond_pct": 0.969,
@@ -78,8 +101,8 @@
       "nw_tstat_signed": 1.025,
       "nw_p_two_sided": 0.3055,
       "boot_p_one_sided": 0.1721,
-      "episode_start_mean_ret_signed_pct": -2.164,
-      "episode_start_t_signed": -2.016
+      "episode_start_mean_ret_signed_pct": -1.915,
+      "episode_start_t_signed": -1.201
     },
     "positive_years_ratio": "3/3",
     "yearly": [
@@ -108,14 +131,14 @@
     "regimes": {
       "低波动(vol_20<18%)": {
         "n_signal_days": 203,
-        "n_episodes": 11,
+        "n_episodes": 5,
         "mean_ret_cond_pct": 1.246,
         "excess_vs_uncond_pct": -1.216,
         "signed_edge_pct": 1.216
       },
       "中波动(18%~30%)": {
         "n_signal_days": 8,
-        "n_episodes": 2,
+        "n_episodes": 1,
         "mean_ret_cond_pct": -6.058,
         "excess_vs_uncond_pct": -8.52,
         "signed_edge_pct": 8.52
@@ -129,7 +152,7 @@
       },
       "牛市趋势(close>MA200)": {
         "n_signal_days": 211,
-        "n_episodes": 13,
+        "n_episodes": 5,
         "mean_ret_cond_pct": 0.969,
         "excess_vs_uncond_pct": -1.493,
         "signed_edge_pct": 1.493
@@ -154,7 +177,10 @@
         "max_drawdown_pct": -11.43,
         "buy_hold_max_drawdown_pct": -66.79,
         "avg_trade_ret_pct": 1.474,
-        "trade_win_rate_pct": 71.43
+        "trade_win_rate_pct": 71.43,
+        "random_timing_avg_trade_ret_pct": 2.543,
+        "avg_trade_excess_vs_random_pct": -1.069,
+        "beat_random_pct": 43.8
       },
       "oos": {
         "label": "oos",
@@ -162,7 +188,10 @@
       }
     },
     "engine_assessment": "insufficient_sample",
-    "bh_fdr_q_round": 0.3392
+    "bh_fdr_q_round": 0.6063,
+    "bh_fdr_q_oos": null,
+    "bh_fdr_q_all_full": 0.6063,
+    "bh_fdr_q_all_oos": null
   },
   "researcher": {
     "economic_explanation": "原猜想的逻辑是“自身估值分位高 + 相对沪深300估值溢价高”削弱股息率保护并引发均值回归。样本内条件均值0.969%低于无条件均值3.0%、中位数1.565%，方向点估计确实符合avoid，但条件收益本身仍为正、交易平均收益也为1.474%，更像“低估值保护减弱后涨得较慢”，而非必然下跌。一个关键混淆是：沪深300与红利低波PE比值偏低既可能来自红利低波变贵，也可能来自沪深300估值快速抬升；而全部211个信号日都处于close>MA200状态、其中203日处于低波动状态，说明触发条件很可能主要识别了特定牛市/大盘上涨阶段，此时红利低波绝对收益仍为正。另一个值得警惕的现象是信号首日口径的signed_edge为-2.164%、t值为-2.016，与全部信号日口径方向相反，提示负超额可能主要来自波段触发后的后续重叠日期，而非触发时点本身稳定可交易的均值回归。",

@@ -24,9 +24,14 @@
   },
   "stats": {
     "condition_text": "downside_vol_20 >= 0.212 且 close_ma200 <= -0.05295",
+    "horizon": 20,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "H30269 绝对收益",
     "is": {
       "n_signal_days": 348,
-      "n_episodes": 20,
+      "n_episodes": 12,
+      "n_consecutive_runs": 20,
       "n_total_days": 3647,
       "coverage_pct": 9.54,
       "mean_ret_cond_pct": -0.487,
@@ -40,12 +45,13 @@
       "nw_tstat_signed": 0.946,
       "nw_p_two_sided": 0.3444,
       "boot_p_one_sided": 0.1845,
-      "episode_start_mean_ret_signed_pct": 0.195,
-      "episode_start_t_signed": 0.107
+      "episode_start_mean_ret_signed_pct": -2.243,
+      "episode_start_t_signed": -0.983
     },
     "oos": {
       "n_signal_days": 1,
       "n_episodes": 1,
+      "n_consecutive_runs": 1,
       "n_total_days": 1430,
       "coverage_pct": 0.07,
       "mean_ret_cond_pct": 15.66,
@@ -62,9 +68,26 @@
       "episode_start_mean_ret_signed_pct": -15.66,
       "episode_start_t_signed": null
     },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": -15.07,
+        "n_signal_days": 1,
+        "n_episodes": 1,
+        "boot_p_one_sided": null
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": null,
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "boot_p_one_sided": null
+      }
+    },
     "full": {
       "n_signal_days": 349,
-      "n_episodes": 21,
+      "n_episodes": 13,
+      "n_consecutive_runs": 21,
       "n_total_days": 5077,
       "coverage_pct": 6.87,
       "mean_ret_cond_pct": -0.441,
@@ -78,8 +101,8 @@
       "nw_tstat_signed": 0.788,
       "nw_p_two_sided": 0.431,
       "boot_p_one_sided": 0.2294,
-      "episode_start_mean_ret_signed_pct": -0.56,
-      "episode_start_t_signed": -0.296
+      "episode_start_mean_ret_signed_pct": -3.275,
+      "episode_start_t_signed": -1.4
     },
     "positive_years_ratio": "1/8",
     "yearly": [
@@ -150,14 +173,14 @@
       },
       "中波动(18%~30%)": {
         "n_signal_days": 40,
-        "n_episodes": 13,
+        "n_episodes": 8,
         "mean_ret_cond_pct": 4.89,
         "excess_vs_uncond_pct": 3.684,
         "signed_edge_pct": -3.684
       },
       "高波动(vol_20>=30%)": {
         "n_signal_days": 309,
-        "n_episodes": 17,
+        "n_episodes": 12,
         "mean_ret_cond_pct": -1.131,
         "excess_vs_uncond_pct": -2.337,
         "signed_edge_pct": 2.337
@@ -171,7 +194,7 @@
       },
       "熊市/弱势(close<=MA200)": {
         "n_signal_days": 349,
-        "n_episodes": 21,
+        "n_episodes": 13,
         "mean_ret_cond_pct": -0.441,
         "excess_vs_uncond_pct": -1.647,
         "signed_edge_pct": 1.647
@@ -189,7 +212,10 @@
         "max_drawdown_pct": -58.42,
         "buy_hold_max_drawdown_pct": -66.79,
         "avg_trade_ret_pct": 0.977,
-        "trade_win_rate_pct": 62.5
+        "trade_win_rate_pct": 62.5,
+        "random_timing_avg_trade_ret_pct": 1.191,
+        "avg_trade_excess_vs_random_pct": -0.215,
+        "beat_random_pct": 44.6
       },
       "oos": {
         "label": "oos",
@@ -202,11 +228,17 @@
         "max_drawdown_pct": -2.76,
         "buy_hold_max_drawdown_pct": -17.47,
         "avg_trade_ret_pct": 15.56,
-        "trade_win_rate_pct": 100.0
+        "trade_win_rate_pct": 100.0,
+        "random_timing_avg_trade_ret_pct": 0.646,
+        "avg_trade_excess_vs_random_pct": 14.914,
+        "beat_random_pct": 99.8
       }
     },
     "engine_assessment": "insufficient_sample",
-    "bh_fdr_q_round": 0.391
+    "bh_fdr_q_round": 0.6063,
+    "bh_fdr_q_oos": null,
+    "bh_fdr_q_all_full": 0.6063,
+    "bh_fdr_q_all_oos": null
   },
   "researcher": {
     "economic_explanation": "原猜想的机制逻辑是合理的：价格显著低于MA200且下行波动很高时，可能同时存在赎回、止损和风险预算收缩造成的被迫抛售，从而形成后续负收益。但给定结果更支持“恐慌延续与超跌反弹两种机制相互抵消”，而非稳定的均值回避效应。全样本条件均值虽低于无条件均值（-0.441%对1.206%），中位数却为正（0.994%），说明典型触发后的路径并不差，负均值主要由少数继续大幅下跌的左尾事件拖累。与此同时，深跌叠加高下行波动也常出现在风险集中释放后的反转区间：2009、2015、2020年信号组收益分别达到20.86%、4.73%、3.70%，均明显高于当年无条件均值，其signed_edge_pct分别为-15.51、-4.13、-3.66；甚至2008年signed_edge_pct也为-0.96。因此，该条件识别到的是极端压力状态，却不能仅凭这两个变量区分“被迫抛售尚未结束”和“抛售衰竭、反弹开始”。红利低波成分资产的估值支撑和防御属性也可能强化这种均值回复，使单纯回避高下行波动付出较高的错过反弹成本。",
@@ -223,9 +255,9 @@
     ]
   },
   "auditor": {
-    "verdict": "falsified",
+    "verdict": "inconclusive",
     "confidence": 0.99,
-    "falsification_argument": "直接触发预注册证伪条件：样本外非重叠持有口径下，avoid方向超额（无条件均值减信号组均值）为 -15.104%（信号组20日收益 +15.66%，无条件均值 +0.556%），明确 <=0；按独立波段起点计算的方向调整收益为 -15.66%。这不是统计功效不足导致的“无法判断”，而是样本外点估计方向与假设相反。样本内证据同样薄弱：NW t=-0.946、双边p=0.3444、方向调整自助p=0.1845、BH-FDR q=0.391，独立波段仅20个且波段起点平均方向收益仅 +0.195%（t=0.107），不具备稳健候选资格。",
+    "falsification_argument": "[系统硬约束复核：全样本或样本外信号日/非重叠独立波段低于最小门槛，样本不足以支持证伪，由 falsified 降为 inconclusive] 直接触发预注册证伪条件：样本外非重叠持有口径下，avoid方向超额（无条件均值减信号组均值）为 -15.104%（信号组20日收益 +15.66%，无条件均值 +0.556%），明确 <=0；按独立波段起点计算的方向调整收益为 -15.66%。这不是统计功效不足导致的“无法判断”，而是样本外点估计方向与假设相反。样本内证据同样薄弱：NW t=-0.946、双边p=0.3444、方向调整自助p=0.1845、BH-FDR q=0.391，独立波段仅20个且波段起点平均方向收益仅 +0.195%（t=0.107），不具备稳健候选资格。",
     "bias_flags": [
       "样本外完全反转且预注册规则已触发证伪",
       "独立样本量不足：全样本仅21个独立波段、样本外仅1个",
@@ -238,6 +270,7 @@
     ],
     "regime_findings": "年度结果严重不支持假设：8个出现年份中仅2016年signed_edge为正（+1.29%），2008年（该年信号日数最多、193天）signed_edge反而为 -0.96%；2009、2010、2015、2018、2020年均显著反向，尤其2009年信号组收益20.86%而方向超额为 -15.51%。波动分段发生翻转：中波动（18%~30%）子组signed_edge为 -3.684%，与猜想相反；正效应仅出现在高波动（>=30%）子组（+2.337%），说明结果依赖高波动体制。牛熊分段没有提供额外支持，因为所有信号都被close_ma200<=-0.05295机械限制在close<=MA200组内。",
     "what_would_change_verdict": "在现有预注册规则下，本次结论已被样本外证据证伪，不能通过重新切分原数据、调整阈值或改用样本内子区间来翻转。若要形成新的可检验候选，必须作为新假设重新预注册阈值与规则，并在真正未参与筛选的未来样本外区间获得足够多的独立非重叠波段（例如至少15—20个以上），使avoid方向超额显著为正、独立波段块自助95%置信区间下限>0，同时通过多重检验校正且在年度和波动体制分段中不持续反转。单纯增加同一旧样本内的参数组合或等待个别信号不能恢复本卡片结论。",
-    "verdict_cn": "已证伪"
+    "verdict_cn": "证据不足",
+    "guardrail_downgraded_from": "falsified"
   }
 }

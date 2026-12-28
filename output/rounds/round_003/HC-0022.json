@@ -24,9 +24,14 @@
   },
   "stats": {
     "condition_text": "vol_20 > 0.4358",
+    "horizon": 20,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "H30269 绝对收益",
     "is": {
       "n_signal_days": 363,
-      "n_episodes": 16,
+      "n_episodes": 14,
+      "n_consecutive_runs": 16,
       "n_total_days": 3647,
       "coverage_pct": 9.95,
       "mean_ret_cond_pct": 0.703,
@@ -40,12 +45,13 @@
       "nw_tstat_signed": 0.368,
       "nw_p_two_sided": 0.7129,
       "boot_p_one_sided": 0.3691,
-      "episode_start_mean_ret_signed_pct": 0.718,
-      "episode_start_t_signed": 0.249
+      "episode_start_mean_ret_signed_pct": 1.621,
+      "episode_start_t_signed": 0.578
     },
     "oos": {
       "n_signal_days": 13,
       "n_episodes": 1,
+      "n_consecutive_runs": 1,
       "n_total_days": 1430,
       "coverage_pct": 0.91,
       "mean_ret_cond_pct": -0.711,
@@ -62,9 +68,26 @@
       "episode_start_mean_ret_signed_pct": -1.14,
       "episode_start_t_signed": null
     },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": null,
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "boot_p_one_sided": null
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": 1.232,
+        "n_signal_days": 13,
+        "n_episodes": 1,
+        "boot_p_one_sided": 0.0064
+      }
+    },
     "full": {
       "n_signal_days": 376,
-      "n_episodes": 17,
+      "n_episodes": 15,
+      "n_consecutive_runs": 17,
       "n_total_days": 5077,
       "coverage_pct": 7.41,
       "mean_ret_cond_pct": 0.654,
@@ -78,8 +101,8 @@
       "nw_tstat_signed": 0.27,
       "nw_p_two_sided": 0.7873,
       "boot_p_one_sided": 0.384,
-      "episode_start_mean_ret_signed_pct": 0.608,
-      "episode_start_t_signed": 0.224
+      "episode_start_mean_ret_signed_pct": 1.437,
+      "episode_start_t_signed": 0.549
     },
     "positive_years_ratio": "2/6",
     "yearly": [
@@ -143,21 +166,21 @@
       },
       "高波动(vol_20>=30%)": {
         "n_signal_days": 376,
-        "n_episodes": 17,
+        "n_episodes": 15,
         "mean_ret_cond_pct": 0.654,
         "excess_vs_uncond_pct": -0.552,
         "signed_edge_pct": 0.552
       },
       "牛市趋势(close>MA200)": {
         "n_signal_days": 202,
-        "n_episodes": 11,
+        "n_episodes": 9,
         "mean_ret_cond_pct": 2.97,
         "excess_vs_uncond_pct": 1.764,
         "signed_edge_pct": -1.764
       },
       "熊市/弱势(close<=MA200)": {
         "n_signal_days": 174,
-        "n_episodes": 10,
+        "n_episodes": 8,
         "mean_ret_cond_pct": -2.034,
         "excess_vs_uncond_pct": -3.24,
         "signed_edge_pct": 3.24
@@ -175,7 +198,10 @@
         "max_drawdown_pct": -60.83,
         "buy_hold_max_drawdown_pct": -66.79,
         "avg_trade_ret_pct": -0.83,
-        "trade_win_rate_pct": 52.0
+        "trade_win_rate_pct": 52.0,
+        "random_timing_avg_trade_ret_pct": 1.186,
+        "avg_trade_excess_vs_random_pct": -2.016,
+        "beat_random_pct": 8.0
       },
       "oos": {
         "label": "oos",
@@ -188,11 +214,17 @@
         "max_drawdown_pct": -4.3,
         "buy_hold_max_drawdown_pct": -17.47,
         "avg_trade_ret_pct": 1.04,
-        "trade_win_rate_pct": 100.0
+        "trade_win_rate_pct": 100.0,
+        "random_timing_avg_trade_ret_pct": 0.646,
+        "avg_trade_excess_vs_random_pct": 0.393,
+        "beat_random_pct": 55.0
       }
     },
-    "engine_assessment": "direction_confirmed_is_oos",
-    "bh_fdr_q_round": 0.512
+    "engine_assessment": "insufficient_sample",
+    "bh_fdr_q_round": 0.7104,
+    "bh_fdr_q_oos": 0.1452,
+    "bh_fdr_q_all_full": 0.7104,
+    "bh_fdr_q_all_oos": 0.1452
   },
   "researcher": {
     "economic_explanation": "该猜想只在部分去杠杆型压力阶段得到机制支持，整体上更像“波动状态与趋势状态混杂”的结果，而非稳定的低波异象延伸。支持机制是：当20日年化波动率升至0.4358以上时，波动率目标与风险限额约束会迫使机构降低风险敞口，赎回、保证金压力和流动性撤退形成负向反馈；低波红利资产在系统性风险或拥挤防御交易平仓中同样可能被抛售，因此极端波动后短期风险补偿不足。这与熊市/弱势样本一致：close<=MA200时条件未来20日收益为-2.034%，相对无条件超额为-3.24个百分点。相反机制同样强：波动飙升也常出现在恐慌出清末端、政策或流动性预期反转以及牛市急涨急跌中，随后伴随风险溢价修复和反弹。2007、2008、2009、2016年方向超额均为负，牛市趋势中条件收益反而达2.97%、超额为+1.764个百分点，说明高波动并不区分“上行波动/亢奋”与“下行波动/去杠杆”。样本内条件平均收益仍为+0.703%、中位数+0.391%，但方向胜率仅48.48%，意味着回避规则多数日子并未跑赢基准，少数深跌尾部拉低了均值，属于偏度/尾部驱动而非稳定漂移。全样本平均超额仅-0.552个百分点，回避还放弃了买入持有12.25%的年化收益机会。",

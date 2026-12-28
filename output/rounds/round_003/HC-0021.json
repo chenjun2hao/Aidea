@@ -24,9 +24,14 @@
   },
   "stats": {
     "condition_text": "ma_20_60 > 0.03867 且 close_ma200 > 0.02816",
+    "horizon": 20,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "000300 绝对收益",
     "is": {
       "n_signal_days": 809,
-      "n_episodes": 16,
+      "n_episodes": 15,
+      "n_consecutive_runs": 16,
       "n_total_days": 3889,
       "coverage_pct": 20.8,
       "mean_ret_cond_pct": 3.794,
@@ -40,12 +45,13 @@
       "nw_tstat_signed": 2.283,
       "nw_p_two_sided": 0.0225,
       "boot_p_one_sided": 0.0349,
-      "episode_start_mean_ret_signed_pct": 6.41,
-      "episode_start_t_signed": 2.734
+      "episode_start_mean_ret_signed_pct": 6.757,
+      "episode_start_t_signed": 2.726
     },
     "oos": {
       "n_signal_days": 111,
       "n_episodes": 4,
+      "n_consecutive_runs": 4,
       "n_total_days": 1430,
       "coverage_pct": 7.76,
       "mean_ret_cond_pct": -1.116,
@@ -62,9 +68,26 @@
       "episode_start_mean_ret_signed_pct": 2.765,
       "episode_start_t_signed": null
     },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": -3.573,
+        "n_signal_days": 31,
+        "n_episodes": 2,
+        "boot_p_one_sided": 0.8284
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": -0.333,
+        "n_signal_days": 80,
+        "n_episodes": 2,
+        "boot_p_one_sided": 0.6119
+      }
+    },
     "full": {
       "n_signal_days": 920,
-      "n_episodes": 20,
+      "n_episodes": 19,
+      "n_consecutive_runs": 20,
       "n_total_days": 5319,
       "coverage_pct": 17.3,
       "mean_ret_cond_pct": 3.202,
@@ -78,8 +101,8 @@
       "nw_tstat_signed": 2.299,
       "nw_p_two_sided": 0.0216,
       "boot_p_one_sided": 0.0399,
-      "episode_start_mean_ret_signed_pct": 5.681,
-      "episode_start_t_signed": 2.938
+      "episode_start_mean_ret_signed_pct": 5.916,
+      "episode_start_t_signed": 2.925
     },
     "positive_years_ratio": "4/13",
     "yearly": [
@@ -178,28 +201,28 @@
     "regimes": {
       "低波动(vol_20<18%)": {
         "n_signal_days": 164,
-        "n_episodes": 19,
+        "n_episodes": 15,
         "mean_ret_cond_pct": 5.861,
         "excess_vs_uncond_pct": 5.04,
         "signed_edge_pct": 5.04
       },
       "中波动(18%~30%)": {
         "n_signal_days": 438,
-        "n_episodes": 40,
+        "n_episodes": 28,
         "mean_ret_cond_pct": 2.641,
         "excess_vs_uncond_pct": 1.819,
         "signed_edge_pct": 1.819
       },
       "高波动(vol_20>=30%)": {
         "n_signal_days": 318,
-        "n_episodes": 27,
+        "n_episodes": 20,
         "mean_ret_cond_pct": 2.603,
         "excess_vs_uncond_pct": 1.782,
         "signed_edge_pct": 1.782
       },
       "牛市趋势(close>MA200)": {
         "n_signal_days": 920,
-        "n_episodes": 20,
+        "n_episodes": 19,
         "mean_ret_cond_pct": 3.202,
         "excess_vs_uncond_pct": 2.38,
         "signed_edge_pct": 2.38
@@ -224,7 +247,10 @@
         "max_drawdown_pct": -28.42,
         "buy_hold_max_drawdown_pct": -72.3,
         "avg_trade_ret_pct": 3.7,
-        "trade_win_rate_pct": 71.7
+        "trade_win_rate_pct": 71.7,
+        "random_timing_avg_trade_ret_pct": 0.831,
+        "avg_trade_excess_vs_random_pct": 2.869,
+        "beat_random_pct": 99.8
       },
       "oos": {
         "label": "oos",
@@ -237,11 +263,17 @@
         "max_drawdown_pct": -15.07,
         "buy_hold_max_drawdown_pct": -45.6,
         "avg_trade_ret_pct": 0.213,
-        "trade_win_rate_pct": 57.14
+        "trade_win_rate_pct": 57.14,
+        "random_timing_avg_trade_ret_pct": -0.567,
+        "avg_trade_excess_vs_random_pct": 0.78,
+        "beat_random_pct": 70.4
       }
     },
-    "engine_assessment": "oos_reversed",
-    "bh_fdr_q_round": 0.1064
+    "engine_assessment": "insufficient_sample",
+    "bh_fdr_q_round": 0.2953,
+    "bh_fdr_q_oos": 0.912,
+    "bh_fdr_q_all_full": 0.2953,
+    "bh_fdr_q_all_oos": 0.912
   },
   "researcher": {
     "economic_explanation": "原猜想在样本内符合时间序列动量的经典逻辑：20/60日均线差较高反映中期价格趋势较强，收盘价高于200日均线一定幅度则试图排除长期下跌趋势中的反弹；在机构渐进调仓、宏观信息扩散缓慢以及投资者锚定和羊群行为作用下，趋势可能延续。样本内条件组20日平均收益3.794%、中位数3.457%、方向胜率65.14%，均明显高于无条件和非条件组，说明其并非完全由少数极端右尾收益造成。但样本外表现更符合“趋势成熟后过热反转”而非稳定延续：固定的高均线差阈值可能选出已经走了一段涨幅的趋势，在拥挤交易、短期获利了结以及A股政策或流动性驱动的快速切换下，后续20日收益反而容易回落。样本外信号日平均收益为-1.116%，而波段起点信号平均收益仍为2.765%，提示若有收益也更可能集中在触发初期，持续处于触发状态时追涨的边际收益较差；该解释与数据现象一致，但现有统计尚不能证明具体因果机制。",
@@ -258,9 +290,9 @@
     ]
   },
   "auditor": {
-    "verdict": "falsified",
+    "verdict": "inconclusive",
     "confidence": 0.98,
-    "falsification_argument": "直接触发预注册证伪规则：样本外条件组未来20日平均收益为-1.116%，同期无条件均值为-0.327%，超额收益为-0.789%（<=0），与样本内+2.551%的方向发生反转。样本外仅4个独立波段、111个信号日，NW t=-0.646，双边p=0.5186，方向胜率45.05%，没有任何统计证据支持样本外有效。样本内NW t也仅2.283，且全轮多重检验BH FDR q=0.1064，不能通过常规5%甚至10%的FDR门槛。样本外回测年化超额+4.79%主要来自仅9.66%的低仓位/现金暴露避开下跌（策略年化0.07%对买入持有-4.73%），并不代表信号本身有正收益预测力；信号日前向收益和波段层面结论仍为负。",
+    "falsification_argument": "[系统硬约束复核：全样本或样本外信号日/非重叠独立波段低于最小门槛，样本不足以支持证伪，由 falsified 降为 inconclusive] 直接触发预注册证伪规则：样本外条件组未来20日平均收益为-1.116%，同期无条件均值为-0.327%，超额收益为-0.789%（<=0），与样本内+2.551%的方向发生反转。样本外仅4个独立波段、111个信号日，NW t=-0.646，双边p=0.5186，方向胜率45.05%，没有任何统计证据支持样本外有效。样本内NW t也仅2.283，且全轮多重检验BH FDR q=0.1064，不能通过常规5%甚至10%的FDR门槛。样本外回测年化超额+4.79%主要来自仅9.66%的低仓位/现金暴露避开下跌（策略年化0.07%对买入持有-4.73%），并不代表信号本身有正收益预测力；信号日前向收益和波段层面结论仍为负。",
     "bias_flags": [
       "样本内外方向反转",
       "预注册证伪条件已触发",
@@ -275,6 +307,7 @@
     ],
     "regime_findings": "分年度仅4/13年超额为正；主要正贡献集中在2006、2014等少数早期或特定上涨年份，2019、2020、2021、2024、2025年信号超额全部为负（分别为-3.44%、-2.96%、-3.89%、-1.86%、-0.79%），显示近端持续失效而非偶发噪声。波动分段表面均为正（低波动+5.04%、中波动+1.82%、高波动+1.78%），但这是全样本合并结果，不能抵消样本外反转；且各波动分段n_episodes之和(19+40+27=86)与总体n_episodes=20严重不一致，提示分段独立波段统计口径可疑或大量跨段切割，分段结论可靠性存疑。熊市/弱势分段样本数为0是触发条件本身要求close高于MA200一定比例所致的结构性恒空，并非策略在熊市中也经受了验证。",
     "what_would_change_verdict": "本次已触发的预注册证伪不能被同一批样本外数据或事后重切分段推翻。若未来在全新、未参与阈值与参数选择的样本外区间积累足够多独立波段（至少数十个而非4个），条件组20日前向超额收益显著转正、 episode起点收益保持正向、经多重检验校正后仍通过，并能解释为何2019年以后持续负超额是暂时体制现象而非规律失效，才可作为新假设重新评估，而非将本卡片改判为robust_candidate。",
-    "verdict_cn": "已证伪"
+    "verdict_cn": "证据不足",
+    "guardrail_downgraded_from": "falsified"
   }
 }

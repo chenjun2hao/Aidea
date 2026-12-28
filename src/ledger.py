@@ -22,6 +22,7 @@ STREAM_CN = {
     "foreign_institution": "国外权威机构/文献启发",
     "contrarian": "国外权威观点的反指猜想",
     "seed": "种子卡",
+    "track": "定向跟踪变体",
 }
 
 
@@ -117,11 +118,17 @@ def write_card_artifacts(cfg: dict, rec: dict) -> Path:
     bt_f = st["backtest"]["full"]
     bt_o = st["backtest"]["oos"]
 
+    oos_halves_lines = [
+        f"| {v['range']} | {v['n_signal_days']} | {v['n_episodes']} | {_fmt(v['signed_edge_pct'])} | {_fmt(v['boot_p_one_sided'], 4)} |"
+        for k, v in (st.get("oos_halves") or {}).items()
+    ]
+    track_line = f"- **跟踪母卡**：{rec['parent_id']}\n" if rec.get("parent_id") else ""
+
     md = f"""# {card_id} · {card['title']}
 
 - **轮次**：第 {rec['round_no']} 轮
 - **来源流**：{STREAM_CN.get(rec['stream'], rec['stream'])}
-- **目标指数**：{rec['target_name']}（{card['target_index']}）
+{track_line}- **收益口径**：{st.get('return_basis', '绝对收益')}；目标指数 {rec['target_name']}（{card['target_index']}）
 - **方向定义**：{'long（预期信号后跑赢无条件均值）' if card['direction'] == 'long' else 'avoid（预期信号后跑输无条件均值 / 避险或反指）'}
 - **观察窗口**：未来 {card['horizon']} 个交易日（t 日收盘确认信号）
 - **触发条件**：`{st['condition_text']}`
@@ -134,15 +141,21 @@ def write_card_artifacts(cfg: dict, rec: dict) -> Path:
 
 ## 核心统计结果（超额 = 信号触发均值 - 无条件均值；方向边际 signed_edge 正数=支持猜想）
 
-| 区间 | 信号日数 | 独立波段数 | 覆盖率 | 条件组均值 | 无条件均值 | 超额 | 方向边际 | 方向胜率 | NW t | Bootstrap p(单边) |
+| 区间 | 信号日数 | 非重叠独立波段 | 覆盖率 | 条件组均值 | 无条件均值 | 超额 | 方向边际 | 方向胜率 | NW t | Bootstrap p(单边) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 {seg_row('样本内 IS（<样本外起点）', st['is'])}
 {seg_row('样本外 OOS', st['oos'])}
 {seg_row('全样本', st['full'])}
 
 - **引擎初判**：`{st['engine_assessment']}`
-- **本轮多重检验校正后 BH-FDR q 值（全样本）**：{st.get('bh_fdr_q_round')}
+- **多重检验校正后 BH-FDR q 值**：批内全样本 {st.get('bh_fdr_q_round')} ｜ 批内样本外 {st.get('bh_fdr_q_oos', '—')} ｜ 跨轮累计样本外 {st.get('bh_fdr_q_all_oos', '—')}
 - **年度方向边际为正年份占比**：{st['positive_years_ratio']}
+
+### 样本外（OOS）前后半段稳定性
+
+| OOS 子区间 | 信号日数 | 独立波段数 | 方向边际% | Bootstrap p |
+|---|---:|---:|---:|---:|
+{chr(10).join(oos_halves_lines) if oos_halves_lines else '| - | - | - | - | - |'}
 
 ## 分段稳健性（方向边际 %）
 
@@ -158,10 +171,10 @@ def write_card_artifacts(cfg: dict, rec: dict) -> Path:
 
 ## 非重叠事件回测（信号收盘入场持有到期，扣除双边成本）
 
-| 区间 | 交易笔数 | 持仓时间占比 | 策略年化 | 买入持有年化 | 年化超额 | 最大回撤 | 买入持有最大回撤 | 单笔均收益 | 交易胜率 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 全样本 | {bt_f.get('n_trades', 0)} | {bt_f.get('exposure_pct', '-')} | {bt_f.get('ann_return_pct', '-')}% | {bt_f.get('buy_hold_ann_return_pct', '-')}% | {bt_f.get('excess_ann_vs_bh_pct', '-')} | {bt_f.get('max_drawdown_pct', '-')}% | {bt_f.get('buy_hold_max_drawdown_pct', '-')}% | {bt_f.get('avg_trade_ret_pct', '-')}% | {bt_f.get('trade_win_rate_pct', '-')}% |
-| 样本外 | {bt_o.get('n_trades', 0)} | {bt_o.get('exposure_pct', '-')} | {bt_o.get('ann_return_pct', '-')} | {bt_o.get('buy_hold_ann_return_pct', '-')}% | {bt_o.get('excess_ann_vs_bh_pct', '-')} | {bt_o.get('max_drawdown_pct', '-')}% | {bt_o.get('buy_hold_max_drawdown_pct', '-')}% | {bt_o.get('avg_trade_ret_pct', '-')}% | {bt_o.get('trade_win_rate_pct', '-')}% |
+| 区间 | 交易笔数 | 持仓时间占比 | 策略年化 | 买入持有年化 | 年化超额 | 最大回撤 | 买入持有最大回撤 | 单笔均收益 | 随机择时单笔均收益 | 单笔超额vs随机 | 跑赢随机比例 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 全样本 | {bt_f.get('n_trades', 0)} | {bt_f.get('exposure_pct', '-')} | {bt_f.get('ann_return_pct', '-')}% | {bt_f.get('buy_hold_ann_return_pct', '-')}% | {bt_f.get('excess_ann_vs_bh_pct', '-')} | {bt_f.get('max_drawdown_pct', '-')}% | {bt_f.get('buy_hold_max_drawdown_pct', '-')}% | {bt_f.get('avg_trade_ret_pct', '-')}% | {bt_f.get('random_timing_avg_trade_ret_pct', '-')} | {bt_f.get('avg_trade_excess_vs_random_pct', '-')} | {bt_f.get('beat_random_pct', '-')}% |
+| 样本外 | {bt_o.get('n_trades', 0)} | {bt_o.get('exposure_pct', '-')} | {bt_o.get('ann_return_pct', '-')} | {bt_o.get('buy_hold_ann_return_pct', '-')}% | {bt_o.get('excess_ann_vs_bh_pct', '-')} | {bt_o.get('max_drawdown_pct', '-')}% | {bt_o.get('buy_hold_max_drawdown_pct', '-')}% | {bt_o.get('avg_trade_ret_pct', '-')}% | {bt_o.get('random_timing_avg_trade_ret_pct', '-')} | {bt_o.get('avg_trade_excess_vs_random_pct', '-')} | {bt_o.get('beat_random_pct', '-')}% |
 
 ## 子代理 A：新猜想研究员（独立解读）
 - **经济学解释**：{res.get('economic_explanation', rec.get('researcher_error', '未完成'))}
@@ -187,39 +200,86 @@ def _fmt(v, digits: int = 3) -> str:
     return f"{v:.{digits}f}"
 
 
+_LEDGER_COLS = [
+    "card_id", "round_no", "created_at", "stream", "target_index", "target_name", "title",
+    "condition", "direction", "horizon", "is_edge_pct", "oos_edge_pct", "oos_n_days", "oos_episodes",
+    "oos_p_one_sided", "full_q_fdr", "oos_q_fdr", "oos_q_fdr_all", "engine_assessment", "verdict",
+    "verdict_cn", "confidence", "source_ref", "archive",
+]
+
+
+def _record_to_row(r: dict) -> dict:
+    c, st, aud = r["card"], r["stats"], r.get("auditor") or {}
+    return {
+        "card_id": r["card_id"],
+        "round_no": r["round_no"],
+        "created_at": r["created_at"],
+        "stream": r["stream"],
+        "target_index": c["target_index"],
+        "target_name": r["target_name"],
+        "title": c["title"],
+        "condition": st["condition_text"],
+        "direction": c["direction"],
+        "horizon": c["horizon"],
+        "is_edge_pct": st["is"]["signed_edge_pct"],
+        "oos_edge_pct": st["oos"]["signed_edge_pct"],
+        "oos_n_days": st["oos"]["n_signal_days"],
+        "oos_episodes": st["oos"]["n_episodes"],
+        "oos_p_one_sided": st["oos"]["boot_p_one_sided"],
+        "full_q_fdr": st.get("bh_fdr_q_round"),
+        "oos_q_fdr": st.get("bh_fdr_q_oos"),
+        "oos_q_fdr_all": st.get("bh_fdr_q_all_oos"),
+        "engine_assessment": st["engine_assessment"],
+        "verdict": aud.get("verdict", "error"),
+        "verdict_cn": aud.get("verdict_cn", "审计失败"),
+        "confidence": aud.get("confidence"),
+        "source_ref": c.get("source_ref", ""),
+        "archive": f"cards/{r['card_id']}.md",
+    }
+
+
+def _ledger_md(df: pd.DataFrame) -> str:
+    lines = [
+        "# 猜想卡总台账",
+        "",
+        "说明：`方向边际` 为按猜想方向调整后的超额收益（正数 = 支持猜想）；OOS 为样本外区间。",
+        "",
+        "| 卡号 | 轮次 | 来源 | 指数 | 条件 | 方向/窗口 | 样本内边际% | 样本外边际% | OOS非重叠波段 | 批内OOS q | 累计OOS q | 审计裁决 |",
+        "|---|---:|---|---|---|---|---:|---:|---:|---:|---:|---|",
+    ]
+    for _, r in df.iterrows():
+        cond = str(r["condition"]).replace("|", "\\|")
+        lines.append(
+            f"| {r['card_id']} | {r['round_no']} | {STREAM_CN.get(r['stream'], r['stream'])} | "
+            f"{r['target_name']} | `{cond}` | {r['direction']}/{r['horizon']}日 | "
+            f"{r['is_edge_pct']} | {_fmt(r['oos_edge_pct'])} | {r['oos_episodes']} | "
+            f"{_fmt(r.get('oos_q_fdr'), 3)} | {_fmt(r.get('oos_q_fdr_all'), 3)} | "
+            f"[{r['verdict_cn']}]({r['archive']}) |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def rewrite_ledger(cfg: dict, records: list[dict]) -> tuple[Path, Path]:
+    """用给定完整卡片集合整体重建台账（离线重算后保持跨轮 FDR 与台账一致）。"""
+    csv_path, md_path = ledger_paths(cfg)
+    df = pd.DataFrame([_record_to_row(r) for r in records], columns=_LEDGER_COLS)
+    df = df.sort_values("card_id").reset_index(drop=True)
+    df.to_csv(csv_path, index=False, encoding="utf-8-sig")
+    md_path.write_text(_ledger_md(df), encoding="utf-8")
+    return csv_path, md_path
+
+
 def append_ledger_and_journal(cfg: dict, round_no: int, records: list[dict], synthesis: dict | None, meta: dict) -> tuple[Path, Path]:
     csv_path, md_path = ledger_paths(cfg)
-    rows = []
-    for r in records:
-        c, st, aud = r["card"], r["stats"], r.get("auditor") or {}
-        rows.append({
-            "card_id": r["card_id"],
-            "round_no": r["round_no"],
-            "created_at": r["created_at"],
-            "stream": r["stream"],
-            "target_index": c["target_index"],
-            "target_name": r["target_name"],
-            "title": c["title"],
-            "condition": st["condition_text"],
-            "direction": c["direction"],
-            "horizon": c["horizon"],
-            "is_edge_pct": st["is"]["signed_edge_pct"],
-            "oos_edge_pct": st["oos"]["signed_edge_pct"],
-            "oos_n_days": st["oos"]["n_signal_days"],
-            "oos_episodes": st["oos"]["n_episodes"],
-            "oos_p_one_sided": st["oos"]["boot_p_one_sided"],
-            "full_q_fdr": st.get("bh_fdr_q_round"),
-            "engine_assessment": st["engine_assessment"],
-            "verdict": aud.get("verdict", "error"),
-            "verdict_cn": aud.get("verdict_cn", "审计失败"),
-            "confidence": aud.get("confidence"),
-            "source_ref": c.get("source_ref", ""),
-            "archive": f"cards/{r['card_id']}.md",
-        })
-    new_df = pd.DataFrame(rows)
+    new_df = pd.DataFrame([_record_to_row(r) for r in records], columns=_LEDGER_COLS)
     if csv_path.exists():
         old_df = pd.read_csv(csv_path)
-        df = pd.concat([old_df, new_df], ignore_index=True)
+        # 同一轮次重算时替换该轮旧记录，避免重复行
+        old_df = old_df[old_df["round_no"] != round_no]
+        for col in _LEDGER_COLS:
+            if col not in old_df.columns:
+                old_df[col] = None
+        df = pd.concat([old_df[_LEDGER_COLS], new_df], ignore_index=True).sort_values("card_id").reset_index(drop=True)
     else:
         df = new_df
     df.to_csv(csv_path, index=False, encoding="utf-8-sig")
@@ -227,27 +287,7 @@ def append_ledger_and_journal(cfg: dict, round_no: int, records: list[dict], syn
     out = output_root(cfg)
     rdir = out / "rounds" / f"round_{round_no:03d}"
     rdir.mkdir(parents=True, exist_ok=True)
-
-    def build_md(rows_df: pd.DataFrame) -> str:
-        lines = [
-            "# 猜想卡总台账",
-            "",
-            "说明：`方向边际` 为按猜想方向调整后的超额收益（正数 = 支持猜想）；OOS 为样本外区间。",
-            "",
-            "| 卡号 | 轮次 | 来源 | 指数 | 条件 | 方向/窗口 | 样本内边际% | 样本外边际% | 样本外独立波段 | FDR q | 审计裁决 |",
-            "|---|---:|---|---|---|---|---:|---:|---:|---:|---|",
-        ]
-        for _, r in rows_df.iterrows():
-            cond = str(r["condition"]).replace("|", "\\|")
-            lines.append(
-                f"| {r['card_id']} | {r['round_no']} | {STREAM_CN.get(r['stream'], r['stream'])} | "
-                f"{r['target_name']} | `{cond}` | {r['direction']}/{r['horizon']}日 | "
-                f"{r['is_edge_pct']} | {_fmt(r['oos_edge_pct'])} | {r['oos_episodes']} | {r['full_q_fdr']} | "
-                f"[{r['verdict_cn']}]({r['archive']}) |"
-            )
-        return "\n".join(lines) + "\n"
-
-    md_path.write_text(build_md(df), encoding="utf-8")
+    md_path.write_text(_ledger_md(df), encoding="utf-8")
 
     # 研究日志：单轮详细日志 + 累计研究日志
     verdict_counts = pd.Series([
@@ -287,12 +327,18 @@ def append_ledger_and_journal(cfg: dict, round_no: int, records: list[dict], syn
     journal_file = out / "journal" / f"round_{round_no:03d}.md"
     journal_file.write_text("\n".join(jlines) + "\n", encoding="utf-8")
 
+    # 累计研究总日志：由各轮日志综述部分重建，天然幂等、不重复
+    all_blocks = []
+    for jf in sorted((out / "journal").glob("round_*.md")):
+        jtxt = jf.read_text(encoding="utf-8").splitlines()
+        cut = jtxt.index("## 逐卡速览") if "## 逐卡速览" in jtxt else len(jtxt)
+        all_blocks.append("\n".join(jtxt[:cut]))
     all_journal = out / "journal" / "RESEARCH_LOG.md"
-    prev = all_journal.read_text(encoding="utf-8") if all_journal.exists() else "# 研究总日志\n\n（各轮核心结论摘要按时间顺序追加；完整记录见同目录 round_XXX.md）\n"
-    # 写入综述部分（到“逐卡速览”之前）
-    cutoff = jlines.index("## 逐卡速览") if "## 逐卡速览" in jlines else len(jlines)
-    block = "\n\n---\n\n" + "\n".join(jlines[:cutoff])
-    all_journal.write_text(prev + block, encoding="utf-8")
+    all_journal.write_text(
+        "# 研究总日志\n\n（各轮核心结论摘要按时间顺序排列；完整记录见同目录 round_XXX.md）\n\n---\n\n"
+        + "\n\n---\n\n".join(all_blocks) + "\n",
+        encoding="utf-8",
+    )
 
     (rdir / "synthesis.json").write_text(
         json.dumps({"synthesis": synthesis, "meta": meta}, ensure_ascii=False, indent=2), encoding="utf-8"

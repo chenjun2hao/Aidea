@@ -26,6 +26,9 @@ round:
   oos_start_date: "20210101"
   min_samples_full: 25
   min_samples_oos: 12
+  min_episodes_full: 10
+  min_episodes_oos: 8
+  min_oos_episodes_verdict: 15
   cost_bps: 10
   bootstrap_reps: 400
   seed: 42

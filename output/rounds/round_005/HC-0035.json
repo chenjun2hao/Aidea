@@ -24,9 +24,14 @@
   },
   "stats": {
     "condition_text": "close_ma200 > 0.02816",
+    "horizon": 60,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "000300 绝对收益",
     "is": {
       "n_signal_days": 1845,
-      "n_episodes": 45,
+      "n_episodes": 19,
+      "n_consecutive_runs": 45,
       "n_total_days": 3889,
       "coverage_pct": 47.44,
       "mean_ret_cond_pct": 8.248,
@@ -40,12 +45,13 @@
       "nw_tstat_signed": 2.245,
       "nw_p_two_sided": 0.0248,
       "boot_p_one_sided": 0.1147,
-      "episode_start_mean_ret_signed_pct": -0.333,
-      "episode_start_t_signed": -0.224
+      "episode_start_mean_ret_signed_pct": 1.815,
+      "episode_start_t_signed": 0.685
     },
     "oos": {
       "n_signal_days": 465,
-      "n_episodes": 24,
+      "n_episodes": 9,
+      "n_consecutive_runs": 24,
       "n_total_days": 1390,
       "coverage_pct": 33.45,
       "mean_ret_cond_pct": -0.245,
@@ -59,12 +65,29 @@
       "nw_tstat_signed": 0.446,
       "nw_p_two_sided": 0.656,
       "boot_p_one_sided": 0.3691,
-      "episode_start_mean_ret_signed_pct": -0.756,
-      "episode_start_t_signed": -0.486
+      "episode_start_mean_ret_signed_pct": -0.598,
+      "episode_start_t_signed": -0.242
+    },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": -1.16,
+        "n_signal_days": 96,
+        "n_episodes": 3,
+        "boot_p_one_sided": 0.7323
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": -1.091,
+        "n_signal_days": 369,
+        "n_episodes": 6,
+        "boot_p_one_sided": 0.5473
+      }
     },
     "full": {
       "n_signal_days": 2310,
-      "n_episodes": 68,
+      "n_episodes": 28,
+      "n_consecutive_runs": 68,
       "n_total_days": 5279,
       "coverage_pct": 43.76,
       "mean_ret_cond_pct": 6.539,
@@ -78,8 +101,8 @@
       "nw_tstat_signed": 2.354,
       "nw_p_two_sided": 0.0186,
       "boot_p_one_sided": 0.0948,
-      "episode_start_mean_ret_signed_pct": -0.452,
-      "episode_start_t_signed": -0.404
+      "episode_start_mean_ret_signed_pct": 0.996,
+      "episode_start_t_signed": 0.505
     },
     "positive_years_ratio": "3/19",
     "yearly": [
@@ -220,28 +243,28 @@
     "regimes": {
       "低波动(vol_20<18%)": {
         "n_signal_days": 1048,
-        "n_episodes": 64,
+        "n_episodes": 27,
         "mean_ret_cond_pct": 7.279,
         "excess_vs_uncond_pct": 4.532,
         "signed_edge_pct": 4.532
       },
       "中波动(18%~30%)": {
         "n_signal_days": 773,
-        "n_episodes": 71,
+        "n_episodes": 27,
         "mean_ret_cond_pct": 4.018,
         "excess_vs_uncond_pct": 1.271,
         "signed_edge_pct": 1.271
       },
       "高波动(vol_20>=30%)": {
         "n_signal_days": 489,
-        "n_episodes": 41,
+        "n_episodes": 18,
         "mean_ret_cond_pct": 8.936,
         "excess_vs_uncond_pct": 6.188,
         "signed_edge_pct": 6.188
       },
       "牛市趋势(close>MA200)": {
         "n_signal_days": 2310,
-        "n_episodes": 68,
+        "n_episodes": 28,
         "mean_ret_cond_pct": 6.539,
         "excess_vs_uncond_pct": 3.791,
         "signed_edge_pct": 3.791
@@ -266,11 +289,14 @@
         "max_drawdown_pct": -40.61,
         "buy_hold_max_drawdown_pct": -72.3,
         "avg_trade_ret_pct": 5.495,
-        "trade_win_rate_pct": 58.82
+        "trade_win_rate_pct": 58.82,
+        "random_timing_avg_trade_ret_pct": 2.65,
+        "avg_trade_excess_vs_random_pct": 2.844,
+        "beat_random_pct": 95.2
       },
       "oos": {
         "label": "oos",
-        "n_trades": 12,
+        "n_trades": 13,
         "exposure_pct": 52.62,
         "ann_return_pct": -1.66,
         "buy_hold_ann_return_pct": -4.73,
@@ -278,12 +304,18 @@
         "sharpe_exposure_adjusted": -0.057,
         "max_drawdown_pct": -29.4,
         "buy_hold_max_drawdown_pct": -45.6,
-        "avg_trade_ret_pct": -0.174,
-        "trade_win_rate_pct": 50.0
+        "avg_trade_ret_pct": -0.178,
+        "trade_win_rate_pct": 46.15,
+        "random_timing_avg_trade_ret_pct": -0.958,
+        "avg_trade_excess_vs_random_pct": 0.78,
+        "beat_random_pct": 65.2
       }
     },
     "engine_assessment": "direction_confirmed_is_oos",
-    "bh_fdr_q_round": 0.758
+    "bh_fdr_q_round": 0.5011,
+    "bh_fdr_q_oos": 0.68,
+    "bh_fdr_q_all_full": 0.5011,
+    "bh_fdr_q_all_oos": 0.68
   },
   "researcher": {
     "economic_explanation": "原假设包含两种可能机制：一是趋势延续，基本面改善、机构资金逐步配置和投资者锚定使价格沿200日均线方向继续运行；二是趋势后期过度延伸，价格高于长期均线的幅度扩大后，估值透支与获利回吐抵消动量。数据更符合“长期持有状态受益于持续多头环境，但触发时刻并无额外择时优势”的解释。样本内条件收益8.248%，高于无条件均值4.03%，但信号波段起点后60日收益均值反而为-0.333%（t=-0.224），说明正的条件均值主要来自已经在趋势内持续持有的交易日，而非刚进入强趋势时可获取的收益。2006、2007年信号覆盖全部交易日、超额为0，也表明该阈值在持续大牛市中会退化为近似满仓状态，而非稀缺择时信号。样本外条件组绝对收益为-0.245%，仍跑赢无条件均值-0.842%，主要体现条件外环境更差（非条件组-1.143%）带来的相对防御或暴露差异，不能等同于正收益预测能力。",

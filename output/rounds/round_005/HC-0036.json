@@ -24,9 +24,14 @@
   },
   "stats": {
     "condition_text": "vol_20 >= 0.3347",
+    "horizon": 20,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "399006 绝对收益",
     "is": {
       "n_signal_days": 639,
-      "n_episodes": 47,
+      "n_episodes": 26,
+      "n_consecutive_runs": 47,
       "n_total_days": 2575,
       "coverage_pct": 24.82,
       "mean_ret_cond_pct": 2.074,
@@ -40,12 +45,13 @@
       "nw_tstat_signed": -0.533,
       "nw_p_two_sided": 0.594,
       "boot_p_one_sided": 0.6459,
-      "episode_start_mean_ret_signed_pct": -3.493,
-      "episode_start_t_signed": -2.494
+      "episode_start_mean_ret_signed_pct": -3.357,
+      "episode_start_t_signed": -1.706
     },
     "oos": {
       "n_signal_days": 314,
-      "n_episodes": 19,
+      "n_episodes": 13,
+      "n_consecutive_runs": 19,
       "n_total_days": 1430,
       "coverage_pct": 21.96,
       "mean_ret_cond_pct": -0.827,
@@ -59,12 +65,29 @@
       "nw_tstat_signed": 0.627,
       "nw_p_two_sided": 0.5306,
       "boot_p_one_sided": 0.2793,
-      "episode_start_mean_ret_signed_pct": 0.544,
-      "episode_start_t_signed": 0.2
+      "episode_start_mean_ret_signed_pct": -2.178,
+      "episode_start_t_signed": -0.687
+    },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": -0.803,
+        "n_signal_days": 91,
+        "n_episodes": 5,
+        "boot_p_one_sided": 0.592
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": 2.305,
+        "n_signal_days": 223,
+        "n_episodes": 8,
+        "boot_p_one_sided": 0.1841
+      }
     },
     "full": {
       "n_signal_days": 953,
-      "n_episodes": 66,
+      "n_episodes": 39,
+      "n_consecutive_runs": 66,
       "n_total_days": 4005,
       "coverage_pct": 23.8,
       "mean_ret_cond_pct": 1.119,
@@ -78,8 +101,8 @@
       "nw_tstat_signed": -0.253,
       "nw_p_two_sided": 0.8007,
       "boot_p_one_sided": 0.5935,
-      "episode_start_mean_ret_signed_pct": -2.331,
-      "episode_start_t_signed": -1.824
+      "episode_start_mean_ret_signed_pct": -2.964,
+      "episode_start_t_signed": -1.783
     },
     "positive_years_ratio": "8/15",
     "yearly": [
@@ -206,21 +229,21 @@
       },
       "高波动(vol_20>=30%)": {
         "n_signal_days": 953,
-        "n_episodes": 66,
+        "n_episodes": 39,
         "mean_ret_cond_pct": 1.119,
         "excess_vs_uncond_pct": 0.258,
         "signed_edge_pct": -0.258
       },
       "牛市趋势(close>MA200)": {
         "n_signal_days": 554,
-        "n_episodes": 45,
+        "n_episodes": 26,
         "mean_ret_cond_pct": -0.378,
         "excess_vs_uncond_pct": -1.239,
         "signed_edge_pct": 1.239
       },
       "熊市/弱势(close<=MA200)": {
         "n_signal_days": 345,
-        "n_episodes": 40,
+        "n_episodes": 22,
         "mean_ret_cond_pct": 2.911,
         "excess_vs_uncond_pct": 2.05,
         "signed_edge_pct": -2.05
@@ -238,7 +261,10 @@
         "max_drawdown_pct": -51.48,
         "buy_hold_max_drawdown_pct": -69.74,
         "avg_trade_ret_pct": 2.904,
-        "trade_win_rate_pct": 54.69
+        "trade_win_rate_pct": 54.69,
+        "random_timing_avg_trade_ret_pct": 0.727,
+        "avg_trade_excess_vs_random_pct": 2.177,
+        "beat_random_pct": 97.8
       },
       "oos": {
         "label": "oos",
@@ -251,11 +277,17 @@
         "max_drawdown_pct": -51.48,
         "buy_hold_max_drawdown_pct": -57.05,
         "avg_trade_ret_pct": 1.556,
-        "trade_win_rate_pct": 52.38
+        "trade_win_rate_pct": 52.38,
+        "random_timing_avg_trade_ret_pct": -0.185,
+        "avg_trade_excess_vs_random_pct": 1.741,
+        "beat_random_pct": 81.8
       }
     },
     "engine_assessment": "weak_or_negative",
-    "bh_fdr_q_round": 0.9496
+    "bh_fdr_q_round": 0.8181,
+    "bh_fdr_q_oos": 0.642,
+    "bh_fdr_q_all_full": 0.8181,
+    "bh_fdr_q_all_oos": 0.642
   },
   "researcher": {
     "economic_explanation": "原猜想将高波动近似等同于未来负风险补偿，但本样本并未支持这一单调关系。创业板高波动既可能来自杠杆交易拥挤、情绪过热后的退潮，也可能来自恐慌出清、强制去杠杆尾声与随后的超跌修复；仅按波动率水平触发，会把这两类方向相反的状态混在一起。样本内条件未来20日均值2.074%、中位数2.468%，均不低，且高于无条件均值1.351%，avoid方向胜率仅38.97%，说明样本内高波动信号日常出现在仍有上行或修复空间的阶段，而非持续下跌前。状态分层进一步支持这一解释：收盘价高于MA200时，信号条件收益为-0.378%、相对无条件收益超额-1.239%，avoid方向边际为+1.239%，高波动更像趋势内部的亢奋、分歧放大或顶部换手；收盘价低于或等于MA200时，条件均值反而达到2.911%、相对无条件超额+2.050%，更像跌后风险溢价上升与均值回归。Moreira与Muir的波动率管理核心是依据波动率连续缩放风险敞口，并关注风险调整后收益，并不直接推出“超过固定阈值后未来20日方向必跌”；将其外推为创业板二元规避规则，会忽略波动冲击方向、趋势位置和估值/情绪修复等非线性因素。回测中降低仓位伴随回撤收窄（全样本最大回撤-51.48%，买入持有为-69.74%）与年化收益提高可以同时发生，因为低暴露本身会改变复利路径并减少深跌期持仓，但这不等于证明了信号日的条件方向预测能力。",

@@ -14,14 +14,18 @@ from .data import load_market_data
 from .features import FEATURE_META, build_feature_panel, catalog_prompt_text
 from .ledger import (
     STREAM_CN, VERDICT_CN, append_ledger_and_journal, load_history_cards,
-    load_latest_feedback, next_card_seq, next_round_number, save_round_state,
-    write_card_artifacts,
+    load_latest_feedback, next_card_seq, next_round_number, rewrite_ledger,
+    save_round_state, write_card_artifacts,
 )
 from .llm import call_llm_structured
 from .models import (
     AuditorOutput, HypothesisCardSpec, ProposerOutput, ResearcherOutput, RoundSynthesis,
 )
 from .stats import attach_multiple_testing, evaluate_card
+from .validation import (
+    apply_guardrails_to_auditor, existing_spec_keys, load_all_card_records,
+    spec_key, validate_cards,
+)
 
 
 PROPOSER_COMMON = """你是一位严谨的A股量化策略研究员，任务是提出【可证伪】的指数规律猜想卡。
@@ -33,6 +37,8 @@ PROPOSER_COMMON = """你是一位严谨的A股量化策略研究员，任务是�
 4. horizon 取 1~120 的整数（建议 5/10/20/40/60）。filter_feature 若不使用，filter_op 和 filter_value 也必须为 null；若使用则三者都要填全。
 5. 避免与其他卡片仅差一点点阈值的重复表达；每张卡应有独立机制。
 6. falsification_rule 必须具体可检验（如“样本外方向边际 <= 0”或“样本外区间条件均值低于无条件均值”）。
+7. 可选 benchmark_index 用于相对收益猜想（如红利低波相对创业板指的修复填 benchmark_index='399006'，此时 signal 仍用目标指数自身或跨指数特征，收益自动按目标/基准相对财富比计算）；不需要时填 null，且不得等于 target_index。
+8. 正向通过裁决的硬门槛很严：样本外需至少 15 个“收益窗口互不重叠”的独立波段（连续触发只算 1 个，间隔不足 horizon 天的触发也会合并）。因此优先 horizon=5/10/20（60 日以上窗口在约5年样本外几乎不可能凑够15个非重叠波段），避免过窄双重阈值导致触发过少；阈值参考样本内分位数。
 """
 
 
@@ -46,6 +52,16 @@ def _format_history_digest(history: list[dict], limit: int = 30) -> str:
             f"- {h['card_id']} [{h['verdict_cn']}] {h['target_name']} `{h['condition']}` ({h['direction']}, {h['horizon']}日): "
             f"IS边际={h['is_edge_pct']}%, OOS边际={h['oos_edge_pct']}%"
         )
+    return "\n".join(lines)
+
+
+def _format_tested_conditions(history: list[dict], limit: int = 120) -> str:
+    if not history:
+        return "（暂无历史已测条件）"
+    lines = []
+    for h in history[-limit:]:
+        bench = f" 相对基准见卡" if "相对" in str(h.get("target_name", "")) else ""
+        lines.append(f"- {h['target_index']} `{h['condition']}` {h['direction']}/{int(h['horizon'])}日 [{h.get('verdict_cn', '')}]{bench}")
     return "\n".join(lines)
 
 
@@ -76,7 +92,7 @@ def _propose_stream(stream: str, n_cards: int, frames, feat_cache, oos_start, hi
         prompt += (
             "\n【本轮任务：完全独立的新猜想】\n"
             "刻意不参考、不延续上一轮结论，从市场微观结构、日历效应、量价背离、跨风格相对强弱、波动率结构或均值回归/动量全新视角独立提出猜想。\n"
-            f"以下历史已测条件仅供【避重】（不要重复条件本身），不要受其思路启发：\n{_format_history_digest(history, 15)}\n"
+            f"以下历史已测条件仅供【避重】（不要重复条件本身，代码也会拦截完全同规格历史卡），不要受其思路启发：\n{_format_history_digest(history, 200)}\n"
         )
     elif stream == "foreign_institution":
         prompt += (
@@ -91,51 +107,28 @@ def _propose_stream(stream: str, n_cards: int, frames, feat_cache, oos_start, hi
             "大胆假设它在A股这三个指数上【适得其反、方向相反或成为反向指标】（通过 direction='avoid' 或反向阈值表达）。source_ref 写明被反转的原机构/理论及理由。\n"
         )
 
+    prompt += (
+        "\n【近期已测条件清单（完全同规格会被代码自动丢弃；对已证伪条件请勿只做细微阈值微调重复提交）】\n"
+        + _format_tested_conditions(history)
+        + "\n"
+    )
     prompt += f"\n【特征库及样本内分位数（阈值必须参考目标指数的分位数！）】\n{cat_text}\n"
     out, usage = call_llm_structured(prompt, ProposerOutput, timeout_sec=timeout_sec)
     return out.cards, usage
 
 
-def _validate_and_dedup(cards: list[HypothesisCardSpec], frames, feat_cache, oos_start) -> tuple[list[HypothesisCardSpec], list[str]]:
-    valid = []
-    dropped = []
-    seen = set()
-    for c in cards:
-        reasons = []
-        feats = feat_cache[c.target_index]
-        for feat_name in ([c.signal.feature] + ([c.filter_feature] if c.filter_feature else [])):
-            if feat_name not in FEATURE_META:
-                reasons.append(f"未知特征 {feat_name}")
-            else:
-                s = feats.loc[feats.index < oos_start, feat_name].dropna()
-                if len(s) < 100:
-                    reasons.append(f"特征 {feat_name} 样本内数据不足")
-        for spec in ([c.signal] + ([type('F', (), {'feature': c.filter_feature, 'op': c.filter_op, 'value': c.filter_value})()] if c.filter_feature else [])):
-            if spec.feature not in FEATURE_META:
-                continue
-            if spec.op == "between":
-                if not isinstance(spec.value, list) or len(spec.value) != 2 or spec.value[0] >= spec.value[1]:
-                    reasons.append(f"between 阈值非法: {spec.value}")
-            elif isinstance(spec.value, list):
-                reasons.append(f"非 between 阈值不能为数组: {spec.value}")
-        if c.filter_feature:
-            if not c.filter_op or c.filter_value is None:
-                reasons.append("设置了 filter_feature 但 filter_op/filter_value 为空")
-            elif c.filter_feature == c.signal.feature and c.filter_op == c.signal.op and c.filter_value == c.signal.value:
-                reasons.append("过滤条件与主信号完全重复")
-
-        key = (c.target_index, c.signal.feature, c.signal.op, json.dumps(c.signal.value), c.filter_feature, c.filter_op, json.dumps(c.filter_value), c.direction, c.horizon)
-        if key in seen:
-            reasons.append("与本批其他卡重复")
-        if reasons:
-            dropped.append(f"《{c.title}》丢弃原因：{'；'.join(reasons)}")
-        else:
-            seen.add(key)
-            valid.append(c)
-    return valid, dropped
+def _validate_and_dedup(cards: list[HypothesisCardSpec], frames, feat_cache, oos_start, existing_keys: set[tuple] | None = None) -> tuple[list[HypothesisCardSpec], list[str]]:
+    return validate_cards(cards, feat_cache, oos_start, existing_keys=existing_keys, frames=frames)
 
 
 def _synthesize_round(round_no: int, records: list[dict], timeout_sec: int) -> tuple[dict | None, dict]:
+    if not records:
+        return {
+            "summary": "本轮候选全部未通过预注册校验或跨轮去重，无新增检验卡片。",
+            "robust_rules": [],
+            "falsified_rules": [],
+            "next_round_directions": ["扩大机制与窗口多样性，避免与历史已测条件重复或仅微调阈值"],
+        }, {}
     brief = []
     for r in records:
         c, st, aud = r["card"], r["stats"], r.get("auditor") or {}
@@ -180,6 +173,7 @@ def run_rounds(cfg: dict, n_rounds: int = 1, refresh: bool = False, cards_per_st
         history = load_history_cards(cfg)
         feedback = load_latest_feedback(cfg)
         cur_streams = list(all_streams)
+        seen_keys = existing_spec_keys(cfg)
 
         proposed: list[tuple[str, HypothesisCardSpec]] = []
         usage_total = {"elapsed_sec": 0.0, "cost_usd": 0.0, "input_tokens": 0, "output_tokens": 0}
@@ -202,7 +196,8 @@ def run_rounds(cfg: dict, n_rounds: int = 1, refresh: bool = False, cards_per_st
 
         # 保留提出时的来源流（首轮 feedback 退化已在上面处理）
         raw_cards = [c for _, c in proposed]
-        valid_cards, dropped = _validate_and_dedup(raw_cards, frames, feat_cache, oos_start)
+        valid_cards, dropped = _validate_and_dedup(raw_cards, frames, feat_cache, oos_start, existing_keys=seen_keys)
+        seen_keys.update(spec_key(c) for c in valid_cards)
         stream_by_id = {id(c): s for s, c in proposed}
         for d in dropped:
             print(f"  [校验过滤] {d}", flush=True)
@@ -212,7 +207,8 @@ def run_rounds(cfg: dict, n_rounds: int = 1, refresh: bool = False, cards_per_st
         seq = next_card_seq(cfg)
         for i, c in enumerate(valid_cards):
             cid = f"HC-{seq + i:04d}"
-            st = evaluate_card(c, frames[c.target_index]["close"], feat_cache[c.target_index], oos_start, cfg, seed_offset=seq + i)
+            bench_close = frames[c.benchmark_index]["close"] if c.benchmark_index else None
+            st = evaluate_card(c, frames[c.target_index]["close"], feat_cache[c.target_index], oos_start, cfg, seed_offset=seq + i, bench_close=bench_close)
             rec = {
                 "card_id": cid,
                 "round_no": round_no,
@@ -224,14 +220,16 @@ def run_rounds(cfg: dict, n_rounds: int = 1, refresh: bool = False, cards_per_st
             }
             records.append(rec)
 
-        attach_multiple_testing(records)
+        prior_records = load_all_card_records(cfg)
+        attach_multiple_testing(records, all_records=prior_records + records)
         for r in records:
             write_card_artifacts(cfg, r)  # 先落统计版档案，审计后覆盖最终版
 
+        min_oos_ep_verdict = int(cfg["round"].get("min_oos_episodes_verdict", 15))
         # 外层按卡并发、内层研究员/审计员两角色并发；外层并发数折半以控制同时运行的 claude 子进程总数
         outer_workers = max(1, max_workers // 2)
         with ThreadPoolExecutor(max_workers=outer_workers) as ex:
-            futs = [ex.submit(_review_card_parallel_inner, r, timeout_sec, max_workers) for r in records]
+            futs = [ex.submit(_review_card_parallel_inner, r, timeout_sec, max_workers, min_oos_ep_verdict) for r in records]
             for fut in as_completed(futs):
                 r = fut.result()
                 for k in usage_total:
@@ -273,18 +271,19 @@ def run_rounds(cfg: dict, n_rounds: int = 1, refresh: bool = False, cards_per_st
     return results_all
 
 
-def _review_card_parallel_inner(rec: dict, timeout_sec: int, max_workers: int) -> dict:
+def _review_card_parallel_inner(rec: dict, timeout_sec: int, max_workers: int, min_oos_ep_verdict: int = 15) -> dict:
     """对单张卡，真正并行启动独立的研究员子代理与证伪审计员子代理（二者互不可见）。"""
     c, st = rec["card"], rec["stats"]
     payload = json.dumps({
         "卡片": {
             "标题": c["title"], "假设": c["hypothesis"], "逻辑": c["rationale"],
-            "目标指数": c["target_index"], "触发条件": st["condition_text"],
+            "目标指数": c["target_index"], "收益口径": st.get("return_basis"), "触发条件": st["condition_text"],
             "方向": c["direction"], "窗口交易日": c["horizon"], "预注册证伪规则": c["falsification_rule"],
             "来源": c.get("source_ref", ""),
         },
         "统计检验结果": st,
-        "符号说明": "signed_edge_pct 正数=符合猜想方向；nw_tstat 是条件组与无条件组差值的 Newey-West t 值（正号表示条件均值高于无条件均值，负号表示低于）；boot_p_one_sided 是方向调整后的单边块自助 p 值；n_episodes 是独立触发波段数（比信号日数更能反映独立样本量）。",
+        "硬约束说明": f"robust_candidate/conditional 要求 OOS 非重叠独立波段>={min_oos_ep_verdict}、OOS方向边际>0、OOS单边p<0.10（robust_candidate 另需 IS同向且OOS批内FDR q<=0.2）；样本不足(insufficient_sample)时既不能判成立也不能判已证伪(falsified)，只能判 inconclusive。",
+        "符号说明": "signed_edge_pct 正数=符合猜想方向；nw_tstat 是条件组与无条件组差值的 Newey-West t 值（正号表示条件均值高于无条件均值，负号表示低于）；boot_p_one_sided 是方向调整后的单边块自助 p 值；n_episodes 是收益窗口互不重叠的独立波段数（间隔不足 horizon 的连续触发段已合并）；bh_fdr_q_all_oos 为截至本轮跨轮累计 OOS BH-FDR q。",
     }, ensure_ascii=False, indent=2)
 
     researcher_prompt = (
@@ -312,17 +311,7 @@ def _review_card_parallel_inner(rec: dict, timeout_sec: int, max_workers: int) -
         try:
             aud_obj, u2 = f_aud.result()
             d = aud_obj.model_dump()
-            # 引擎样本硬约束：独立波段不足或样本外样本不足的卡，不允许评为“暂时难以证伪”
-            oos_ep = st["oos"]["n_episodes"]
-            full_ep = st["full"]["n_episodes"]
-            if st["engine_assessment"] == "insufficient_sample" and d["verdict"] in ("robust_candidate", "conditional"):
-                d["verdict"] = "inconclusive"
-                d["falsification_argument"] = (
-                    f"[系统降级：全样本独立波段 {full_ep} 或样本外独立波段 {oos_ep} 不足，原裁决不允许评为成立] "
-                    + d["falsification_argument"]
-                )
-            d["verdict_cn"] = VERDICT_CN.get(d["verdict"], d["verdict"])
-            rec["auditor"] = d
+            rec["auditor"] = apply_guardrails_to_auditor(d, st, min_oos_ep_verdict)
             for k in usage:
                 usage[k] += u2.get(k, 0)
         except Exception as e:
@@ -330,3 +319,56 @@ def _review_card_parallel_inner(rec: dict, timeout_sec: int, max_workers: int) -
             rec["auditor_error"] = str(e)
     rec["_usage"] = usage
     return rec
+
+
+def recompute_all_cards(cfg: dict) -> dict:
+    """离线重算全部既有卡片的统计字段、跨轮累计 FDR 与裁决硬约束（不调用 LLM）。"""
+    frames, _ = load_market_data(cfg, refresh=False)
+    oos_start = pd.Timestamp(cfg["round"]["oos_start_date"])
+    feat_cache = {code: build_feature_panel(frames, code) for code in cfg["indices"]}
+    min_oos_ep = int(cfg["round"].get("min_oos_episodes_verdict", 15))
+
+    records = load_all_card_records(cfg)
+    for r in records:
+        c = HypothesisCardSpec(**r["card"])
+        bench_close = frames[c.benchmark_index]["close"] if c.benchmark_index else None
+        seq = int(r["card_id"].split("-")[-1])
+        r["stats"] = evaluate_card(
+            c, frames[c.target_index]["close"], feat_cache[c.target_index],
+            oos_start, cfg, seed_offset=seq, bench_close=bench_close,
+        )
+
+    attach_multiple_testing(records, all_records=records)
+    downgraded = []
+    for r in records:
+        aud = r.get("auditor")
+        if aud and aud.get("verdict"):
+            old_v = aud["verdict"]
+            apply_guardrails_to_auditor(aud, r["stats"], min_oos_ep)
+            if aud["verdict"] != old_v:
+                downgraded.append((r["card_id"], old_v, aud["verdict"]))
+        write_card_artifacts(cfg, r)
+
+    rewrite_ledger(cfg, records)
+    return {"n_recomputed": len(records), "downgraded": downgraded}
+
+
+def run_until_found(cfg: dict, max_round: int = 41, cards_per_stream: int | None = None, streams: list[str] | None = None) -> list[dict]:
+    """持续跑轮直到出现通过硬约束的 robust_candidate，或已完成轮号达到 max_round（默认 41，即完成轮数 > 40）。"""
+    found: list[dict] = []
+    while True:
+        next_no = next_round_number(cfg)
+        if next_no > max_round:
+            print(f"下一轮编号 {next_no} 已超过上限 {max_round}，自动研究停止。", flush=True)
+            break
+        res = run_rounds(cfg, n_rounds=1, cards_per_stream=cards_per_stream, streams=streams)[0]
+        hits = [r for r in res["records"] if (r.get("auditor") or {}).get("verdict") == "robust_candidate"]
+        if hits:
+            found.extend(hits)
+            print(
+                "发现通过硬约束的【暂时难以证伪】猜想，提前停止："
+                + ", ".join(f"{h['card_id']}《{h['card']['title']}》" for h in hits),
+                flush=True,
+            )
+            break
+    return found

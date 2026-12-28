@@ -27,9 +27,14 @@
   },
   "stats": {
     "condition_text": "ret_120 ∈ [0.1844, 0.5072] 且 vol_20 <= 0.2075",
+    "horizon": 40,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "000300 绝对收益",
     "is": {
       "n_signal_days": 229,
-      "n_episodes": 26,
+      "n_episodes": 14,
+      "n_consecutive_runs": 26,
       "n_total_days": 3889,
       "coverage_pct": 5.89,
       "mean_ret_cond_pct": 10.845,
@@ -43,12 +48,13 @@
       "nw_tstat_signed": 2.993,
       "nw_p_two_sided": 0.0028,
       "boot_p_one_sided": 0.015,
-      "episode_start_mean_ret_signed_pct": 9.529,
-      "episode_start_t_signed": 2.268
+      "episode_start_mean_ret_signed_pct": 10.571,
+      "episode_start_t_signed": 1.677
     },
     "oos": {
       "n_signal_days": 67,
-      "n_episodes": 11,
+      "n_episodes": 4,
+      "n_consecutive_runs": 11,
       "n_total_days": 1410,
       "coverage_pct": 4.75,
       "mean_ret_cond_pct": -1.841,
@@ -62,12 +68,29 @@
       "nw_tstat_signed": -0.849,
       "nw_p_two_sided": 0.3959,
       "boot_p_one_sided": 0.8828,
-      "episode_start_mean_ret_signed_pct": -2.323,
-      "episode_start_t_signed": -2.022
+      "episode_start_mean_ret_signed_pct": -3.028,
+      "episode_start_t_signed": null
+    },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": -6.756,
+        "n_signal_days": 8,
+        "n_episodes": 1,
+        "boot_p_one_sided": 1.0
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": -2.159,
+        "n_signal_days": 59,
+        "n_episodes": 3,
+        "boot_p_one_sided": 0.8806
+      }
     },
     "full": {
       "n_signal_days": 296,
-      "n_episodes": 37,
+      "n_episodes": 18,
+      "n_consecutive_runs": 37,
       "n_total_days": 5299,
       "coverage_pct": 5.59,
       "mean_ret_cond_pct": 7.974,
@@ -81,8 +104,8 @@
       "nw_tstat_signed": 2.558,
       "nw_p_two_sided": 0.0106,
       "boot_p_one_sided": 0.0175,
-      "episode_start_mean_ret_signed_pct": 6.006,
-      "episode_start_t_signed": 1.944
+      "episode_start_mean_ret_signed_pct": 7.549,
+      "episode_start_t_signed": 1.49
     },
     "positive_years_ratio": "5/10",
     "yearly": [
@@ -160,14 +183,14 @@
     "regimes": {
       "低波动(vol_20<18%)": {
         "n_signal_days": 208,
-        "n_episodes": 25,
+        "n_episodes": 12,
         "mean_ret_cond_pct": 8.811,
         "excess_vs_uncond_pct": 7.091,
         "signed_edge_pct": 7.091
       },
       "中波动(18%~30%)": {
         "n_signal_days": 88,
-        "n_episodes": 28,
+        "n_episodes": 15,
         "mean_ret_cond_pct": 5.995,
         "excess_vs_uncond_pct": 4.275,
         "signed_edge_pct": 4.275
@@ -181,7 +204,7 @@
       },
       "牛市趋势(close>MA200)": {
         "n_signal_days": 296,
-        "n_episodes": 37,
+        "n_episodes": 18,
         "mean_ret_cond_pct": 7.974,
         "excess_vs_uncond_pct": 6.254,
         "signed_edge_pct": 6.254
@@ -206,7 +229,10 @@
         "max_drawdown_pct": -32.25,
         "buy_hold_max_drawdown_pct": -72.3,
         "avg_trade_ret_pct": 7.317,
-        "trade_win_rate_pct": 57.89
+        "trade_win_rate_pct": 57.89,
+        "random_timing_avg_trade_ret_pct": 1.769,
+        "avg_trade_excess_vs_random_pct": 5.548,
+        "beat_random_pct": 98.2
       },
       "oos": {
         "label": "oos",
@@ -219,11 +245,17 @@
         "max_drawdown_pct": -21.85,
         "buy_hold_max_drawdown_pct": -45.6,
         "avg_trade_ret_pct": -3.128,
-        "trade_win_rate_pct": 25.0
+        "trade_win_rate_pct": 25.0,
+        "random_timing_avg_trade_ret_pct": -0.961,
+        "avg_trade_excess_vs_random_pct": -2.166,
+        "beat_random_pct": 28.2
       }
     },
-    "engine_assessment": "oos_reversed",
-    "bh_fdr_q_round": 0.07
+    "engine_assessment": "insufficient_sample",
+    "bh_fdr_q_round": 0.1619,
+    "bh_fdr_q_oos": 0.9888,
+    "bh_fdr_q_all_full": 0.1619,
+    "bh_fdr_q_all_oos": 0.9888
   },
   "researcher": {
     "economic_explanation": "原猜想的直觉来自时间序列动量与低波动异象的结合：120日涨幅处于中等偏强区间，说明趋势已经形成但尚未进入极端加速阶段；20日波动率受限则排除了剧烈投机与高波反转环境。在信息缓慢扩散、投资者锚定与处置效应、机构渐进调仓和正反馈交易作用下，这类“有序上涨”可能延续。样本内结果与此叙事一致：条件40日平均收益10.845%，较无条件高8.261个百分点，胜率86.03%。但样本外条件收益转为-1.841%，超额收益-1.177%，说明该机制至少不具备跨期普适性。可能的失败机制是：当相同的价格与波动特征出现在趋势后段时，低波动不再代表健康的知情交易，而可能反映上涨动能衰竭、拥挤持仓或表面平静下的脆弱性；一旦增量资金不足或风险偏好逆转，前期涨幅越大，回撤与均值回归压力越强。此外，信号与close>MA200完全重合（296个信号日全部处于牛市趋势状态），因此它并未证明独立的动量延续效应，也可能只是特定阶段牛市持仓状态的事后切片。",
@@ -240,9 +272,9 @@
     ]
   },
   "auditor": {
-    "verdict": "falsified",
+    "verdict": "inconclusive",
     "confidence": 0.99,
-    "falsification_argument": "样本内与样本外方向明确反转，且直接触发预注册证伪规则：OOS独立波段n_episodes=11，达到不少于8个的判定门槛；OOS条件平均收益为-1.841%，低于无条件均值-0.664%，相对等暴露无条件基准的超额收益为-1.177%（<=0）。OOS中位数收益-1.455%、方向胜率仅31.34%，独立波段起点平均signed收益-2.323%且t值为-2.022，说明负超额并非单纯由少数重叠信号日或尾部离群值造成。IS的NW t=2.993和boot p=0.015已被OOS否定；全样本正超额主要是样本内遗留结果。另bh_fdr_q_round=0.07，未通过常用5% FDR门槛，且OOS block bootstrap单边p=0.8828完全不支持原方向。",
+    "falsification_argument": "[系统硬约束复核：全样本或样本外信号日/非重叠独立波段低于最小门槛，样本不足以支持证伪，由 falsified 降为 inconclusive] 样本内与样本外方向明确反转，且直接触发预注册证伪规则：OOS独立波段n_episodes=11，达到不少于8个的判定门槛；OOS条件平均收益为-1.841%，低于无条件均值-0.664%，相对等暴露无条件基准的超额收益为-1.177%（<=0）。OOS中位数收益-1.455%、方向胜率仅31.34%，独立波段起点平均signed收益-2.323%且t值为-2.022，说明负超额并非单纯由少数重叠信号日或尾部离群值造成。IS的NW t=2.993和boot p=0.015已被OOS否定；全样本正超额主要是样本内遗留结果。另bh_fdr_q_round=0.07，未通过常用5% FDR门槛，且OOS block bootstrap单边p=0.8828完全不支持原方向。",
     "bias_flags": [
       "样本外方向反转并触发预注册证伪",
       "精确阈值参数疑似过拟合（0.1844/0.5072/0.2075）",
@@ -255,6 +287,7 @@
     ],
     "regime_findings": "全部信号均发生在close>MA200的牛市/趋势体制，熊市样本为0；因此该条件无法区分低中波动动量延续与单纯牛市持仓beta，也无法证明跨牛熊有效。波动分段表面上全样本均为正超额（低波+7.091%，中波+4.275%，高波因触发上限自然为0），但这是样本内与全样本混合结果，不能推翻OOS反转。分年度仅5/10为正，IS高度依赖2006、2014、2015和2020；2013（-11.52个百分点超额）、2021（-6.79）、2025（-4.18）及2017、2019均为负，2025已显示明显的样本外失效特征。OOS回测仅4笔交易，平均单笔-3.128%、胜率25%、暴露调整Sharpe为-0.872；其相对买入持有的年化超额+2.58%主要来自低暴露（11.03%）避开了部分下跌，而非条件信号产生正收益。",
     "what_would_change_verdict": "按当前预注册规则，本卡已经被证伪，不能通过事后调整阈值或基准改判。若未来在全新、严格样本外且未参与参数筛选的数据上，按非重叠40日窗口和等暴露无条件基准获得至少8个（更理想为15个以上）独立波段、平均signed超额显著转正且单边检验与FDR校正通过，并在剔除close>MA200状态后仍有效，才可作为新假设重新预注册评估；现有数据下不足以恢复为conditional或robust_candidate。",
-    "verdict_cn": "已证伪"
+    "verdict_cn": "证据不足",
+    "guardrail_downgraded_from": "falsified"
   }
 }

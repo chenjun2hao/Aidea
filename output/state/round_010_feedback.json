@@ -1,0 +1,71 @@
+{
+  "round_no": 10,
+  "synthesis": {
+    "summary": "本轮仅HC-0086“RSI超买反指失败/顺势做多”达到robust_candidate，但独立波段起点证据、前半段显著性及跨轮FDR仍有瑕疵。HC-0083、0088、0090被正式证伪；HC-0085也呈IS/OOS一致的反向延续特征。其余inconclusive卡多存在IS/OOS背离、波段起点为负或样本不足，不宜当作规律使用。下轮应转向新样本确认、首次触发/信号年龄、趋势状态交互及风险端目标。",
+    "robust_rules": [
+      "HC-0086 创业板指RSI14≥73.5后10日顺势做多（avoid原反指直觉不成立）：IS边际+2.357%、OOS边际+2.228%，OOS独立波段22个、q=0.02，暂保留跟踪；但波段起点t仅2.193、OOS前半段p=0.0547、跨轮累计FDR q=0.1353，阈值敏感性未验，须在新样本确认，不能直接视为高置信策略。"
+    ],
+    "falsified_rules": [
+      "HC-0083 创业板“高隔夜+弱日内”应回避：IS边际极弱且不显著，OOS方向反转（signed_edge=-0.192%），独立波段82个，正式证伪。",
+      "HC-0088 创业板波动加速（vol_ratio_20_60≥1.224）应回避收益下跌：IS/OOS触发后收益均高于无条件均值，OOS 20个独立波段仍反向，正式证伪；波动放大本身不等于负收益信号。",
+      "HC-0090 红利相对沪深300拥挤后超额回落：IS/OOS均表现为相对强势延续而非回落（OOS signed_edge=-0.416%，40个独立波段），正式证伪。",
+      "不宜继续按原方向使用的直觉：HC-0085相对动量极端后反转（IS/OOS一致指向延续）、HC-0084红利长期趋势内破MA20即买入修复、HC-0087红利标准化下跌冲击后反转（IS反向、episode起点与回测不支持）、HC-0089上涨量占优回调直接买入（IS显著反向）。这些虽因规则或样本约束判inconclusive，但原方向缺乏跟踪价值。"
+    ],
+    "next_round_directions": [
+      "RSI超买延续的稳健性确认：在全新未参与挖掘的样本上检验创业板指rsi_14≥阈值后10日long，预注册70/73.5/77.5相邻阈值与滚动P90敏感性；仅用非重叠episode起点收益，区分首次触发与连续触发簇，并检验close>MA200交互，要求≥15个独立波段且跨批FDR q<0.05。",
+      "相对动量延续而非反转：以创业板指相对沪深300的20日超额收益≥滚动历史P90（并固定对照9.62%）做long/相对做多，优先取每段首次触发并设冷却期；加入close>MA200状态及信号年龄分组，比较信号起点、持续触发和退出触发后的10日相对收益，严格使用新增留出样本与FDR校正。",
+      "红利趋势破位后的回避与确认入场：针对close_ma20≤-0.0172且close_ma200≥0.03887，分别预注册“破位即回避10日”和“等待重新站回MA20后入场10日”两条规则；与首次触发立即做多做同波段配对比较，并检验vol_20≥30%与<30%的交互项（恐慌超调 vs 重定价延续），在非重叠episode上验证。",
+      "把波动加速从方向预测改为风险与仓位预测：检验vol_ratio_20_60≥滚动P80对未来10日实现波动率、下行半方差和最大回撤的预测力，按ret_20正负及close相对MA200分组；比较固定降仓与逆波动目标仓位策略，将超额拆解为敞口下降与择时贡献，避免再用负平均收益证伪或支持避险机制。"
+    ]
+  },
+  "cards_summary": [
+    {
+      "card_id": "HC-0083",
+      "condition": "overnight_5 >= 0.003099 且 intraday_5 <= 0.006686",
+      "verdict": "falsified",
+      "oos_edge_pct": -0.192
+    },
+    {
+      "card_id": "HC-0084",
+      "condition": "close_ma20 <= -0.0172 且 close_ma200 >= 0.03887",
+      "verdict": "inconclusive",
+      "oos_edge_pct": -1.581
+    },
+    {
+      "card_id": "HC-0085",
+      "condition": "cyb_minus_hs300_20 >= 0.0962",
+      "verdict": "inconclusive",
+      "oos_edge_pct": -1.871
+    },
+    {
+      "card_id": "HC-0086",
+      "condition": "rsi_14 >= 73.5",
+      "verdict": "robust_candidate",
+      "oos_edge_pct": 2.228
+    },
+    {
+      "card_id": "HC-0087",
+      "condition": "ret_5_vol_adj <= -1.221",
+      "verdict": "inconclusive",
+      "oos_edge_pct": 0.576
+    },
+    {
+      "card_id": "HC-0088",
+      "condition": "vol_ratio_20_60 >= 1.224",
+      "verdict": "falsified",
+      "oos_edge_pct": -0.346
+    },
+    {
+      "card_id": "HC-0089",
+      "condition": "up_down_vol_20 >= 1.136 且 ret_5 <= -0.01832",
+      "verdict": "inconclusive",
+      "oos_edge_pct": 2.187
+    },
+    {
+      "card_id": "HC-0090",
+      "condition": "div_minus_hs300_20 >= 0.01709",
+      "verdict": "falsified",
+      "oos_edge_pct": -0.416
+    }
+  ]
+}

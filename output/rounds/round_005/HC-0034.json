@@ -24,9 +24,14 @@
   },
   "stats": {
     "condition_text": "ret_60 > 0.2462",
+    "horizon": 20,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "H30269 绝对收益",
     "is": {
       "n_signal_days": 359,
-      "n_episodes": 33,
+      "n_episodes": 18,
+      "n_consecutive_runs": 33,
       "n_total_days": 3647,
       "coverage_pct": 9.84,
       "mean_ret_cond_pct": 4.214,
@@ -40,12 +45,13 @@
       "nw_tstat_signed": -1.111,
       "nw_p_two_sided": 0.2667,
       "boot_p_one_sided": 0.8404,
-      "episode_start_mean_ret_signed_pct": -2.876,
-      "episode_start_t_signed": -1.816
+      "episode_start_mean_ret_signed_pct": -2.829,
+      "episode_start_t_signed": -1.189
     },
     "oos": {
       "n_signal_days": 0,
       "n_episodes": 0,
+      "n_consecutive_runs": 0,
       "n_total_days": 1430,
       "coverage_pct": 0.0,
       "mean_ret_cond_pct": null,
@@ -62,9 +68,26 @@
       "episode_start_mean_ret_signed_pct": null,
       "episode_start_t_signed": null
     },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": null,
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "boot_p_one_sided": null
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": null,
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "boot_p_one_sided": null
+      }
+    },
     "full": {
       "n_signal_days": 359,
-      "n_episodes": 33,
+      "n_episodes": 18,
+      "n_consecutive_runs": 33,
       "n_total_days": 5077,
       "coverage_pct": 7.07,
       "mean_ret_cond_pct": 4.214,
@@ -78,8 +101,8 @@
       "nw_tstat_signed": -1.184,
       "nw_p_two_sided": 0.2366,
       "boot_p_one_sided": 0.8903,
-      "episode_start_mean_ret_signed_pct": -2.876,
-      "episode_start_t_signed": -1.816
+      "episode_start_mean_ret_signed_pct": -2.829,
+      "episode_start_t_signed": -1.189
     },
     "positive_years_ratio": "6/8",
     "yearly": [
@@ -143,35 +166,35 @@
     "regimes": {
       "低波动(vol_20<18%)": {
         "n_signal_days": 4,
-        "n_episodes": 3,
+        "n_episodes": 2,
         "mean_ret_cond_pct": -2.012,
         "excess_vs_uncond_pct": -3.218,
         "signed_edge_pct": 3.218
       },
       "中波动(18%~30%)": {
         "n_signal_days": 139,
-        "n_episodes": 34,
+        "n_episodes": 20,
         "mean_ret_cond_pct": 7.946,
         "excess_vs_uncond_pct": 6.74,
         "signed_edge_pct": -6.74
       },
       "高波动(vol_20>=30%)": {
         "n_signal_days": 216,
-        "n_episodes": 22,
+        "n_episodes": 15,
         "mean_ret_cond_pct": 1.927,
         "excess_vs_uncond_pct": 0.721,
         "signed_edge_pct": -0.721
       },
       "牛市趋势(close>MA200)": {
         "n_signal_days": 333,
-        "n_episodes": 29,
+        "n_episodes": 16,
         "mean_ret_cond_pct": 4.678,
         "excess_vs_uncond_pct": 3.473,
         "signed_edge_pct": -3.473
       },
       "熊市/弱势(close<=MA200)": {
         "n_signal_days": 9,
-        "n_episodes": 2,
+        "n_episodes": 1,
         "mean_ret_cond_pct": -0.095,
         "excess_vs_uncond_pct": -1.301,
         "signed_edge_pct": 1.301
@@ -189,7 +212,10 @@
         "max_drawdown_pct": -31.34,
         "buy_hold_max_drawdown_pct": -66.79,
         "avg_trade_ret_pct": 4.223,
-        "trade_win_rate_pct": 60.71
+        "trade_win_rate_pct": 60.71,
+        "random_timing_avg_trade_ret_pct": 1.18,
+        "avg_trade_excess_vs_random_pct": 3.043,
+        "beat_random_pct": 99.0
       },
       "oos": {
         "label": "oos",
@@ -197,7 +223,10 @@
       }
     },
     "engine_assessment": "insufficient_sample",
-    "bh_fdr_q_round": 0.9501
+    "bh_fdr_q_round": 0.9833,
+    "bh_fdr_q_oos": null,
+    "bh_fdr_q_all_full": 0.9833,
+    "bh_fdr_q_all_oos": null
   },
   "researcher": {
     "economic_explanation": "给定数据总体不支持“极端60日动量后20日均值回归”，反而更符合红利低波动量延续的解释。样本内触发后20日平均收益为4.214%，高于无条件均值1.461%和非条件均值1.16%，相对无条件超额为+2.753个百分点，因此按“avoid”方向计算的signed_edge为-2.753个百分点；中位数3.108%也为正，说明并非少数极端均值拉高。红利低波指数的高60日收益可能来自利率或贴现率下行、防御资产重估、机构配置需求及趋势资金跟随，而非单纯的避险抱团透支。在趋势和配置资金流仍占优时，股息率因价格上涨而下降并不足以立即触发反转。原逻辑更适用于拥挤交易已出现边际资金衰竭、估值或利差压缩到极端、并伴随市场风格切换的情形，而单纯的ret_60高阈值并未识别这些条件。",

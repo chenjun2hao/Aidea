@@ -35,7 +35,9 @@ FEATURE_META: dict[str, tuple[str, str]] = {
     "clv_5": ("近5日平均收盘位置(收-低)/(高-低)，0~1", "level"),
     "crash_count_20": ("近20日单日跌幅<=-3%的天数", "count"),
     "day_of_week": ("星期几：0=周一, 4=周五", "calendar"),
-    "days_to_month_end": ("距离本月最后一个自然日天数（0=月末当日）", "calendar"),
+    "days_to_month_end": ("距离本月最后一个自然日天数（0=月末当日，注意含周末）", "calendar"),
+    "tdays_to_month_end": ("距离当月最后一个交易日的交易日数（0=月末最后交易日, 1=倒数第2个交易日, 2=倒数第3个）", "calendar"),
+    "tdays_from_month_start": ("距离当月第一个交易日的交易日数（0=月初第1个交易日, 1=第2个交易日）", "calendar"),
     "day_of_month": ("自然日日期号1~31", "calendar"),
     "pe_ttm": ("本指数滚动市盈率（仅000300与H30269部分年份可得）", "level"),
     "pe_pctile_250": ("本指数PE在近250个交易日中的历史分位(0~1，无前视)", "level"),
@@ -66,6 +68,15 @@ def _rsi(close: pd.Series, n: int = 14) -> pd.Series:
 def _range_pos(s: pd.Series, n: int) -> pd.Series:
     lo, hi = s.rolling(n).min(), s.rolling(n).max()
     return (s - lo) / (hi - lo).replace(0, np.nan)
+
+
+def _rolling_percentile_rank(w: np.ndarray) -> float:
+    if not np.isfinite(w[-1]):
+        return np.nan
+    valid = w[np.isfinite(w)]
+    if len(valid) < 60:
+        return np.nan
+    return float((valid <= w[-1]).mean())
 
 
 def build_index_features(df: pd.DataFrame) -> pd.DataFrame:
@@ -116,12 +127,15 @@ def build_index_features(df: pd.DataFrame) -> pd.DataFrame:
     out["day_of_week"] = df.index.dayofweek.astype(float)
     month_end = (df.index.to_period("M").end_time.normalize())
     out["days_to_month_end"] = pd.Series((month_end - df.index).days, index=df.index, dtype=float)
+    mgrp = df.index.to_period("M")
+    out["tdays_from_month_start"] = pd.Series(np.arange(len(df)), index=df.index).groupby(mgrp).cumcount().astype(float)
+    out["tdays_to_month_end"] = (
+        pd.Series(np.ones(len(df)), index=df.index).groupby(mgrp).transform("size") - 1 - out["tdays_from_month_start"]
+    ).astype(float)
     out["day_of_month"] = df.index.day.astype(float)
     out["pe_ttm"] = pe
-    # 仅用过去250个交易日滚动窗口计算PE分位，无前视偏差
-    out["pe_pctile_250"] = pe.rolling(250, min_periods=60).apply(
-        lambda w: (w <= w[-1]).mean(), raw=True
-    )
+    # 仅用过去250个交易日滚动窗口计算PE分位，无前视偏差；当日PE缺失时返回NaN，窗口内NaN不计入分母
+    out["pe_pctile_250"] = pe.rolling(250, min_periods=60).apply(_rolling_percentile_rank, raw=True)
     out["ret_5_vol_adj"] = out["ret_5"] / (out["vol_20"] * np.sqrt(5 / 252) + 1e-9)
     out["ma200_slope_20"] = ma200 / ma200.shift(20) - 1
     out["pe_change_60"] = pe.pct_change(60, fill_method=None)

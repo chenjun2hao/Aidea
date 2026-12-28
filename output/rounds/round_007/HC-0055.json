@@ -24,9 +24,14 @@
   },
   "stats": {
     "condition_text": "ret_5 <= -0.05039 且 clv_5 >= 0.5428",
+    "horizon": 10,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "399006 绝对收益",
     "is": {
       "n_signal_days": 11,
       "n_episodes": 7,
+      "n_consecutive_runs": 7,
       "n_total_days": 2575,
       "coverage_pct": 0.43,
       "mean_ret_cond_pct": 3.159,
@@ -46,6 +51,7 @@
     "oos": {
       "n_signal_days": 0,
       "n_episodes": 0,
+      "n_consecutive_runs": 0,
       "n_total_days": 1440,
       "coverage_pct": 0.0,
       "mean_ret_cond_pct": null,
@@ -62,9 +68,26 @@
       "episode_start_mean_ret_signed_pct": null,
       "episode_start_t_signed": null
     },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": null,
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "boot_p_one_sided": null
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": null,
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "boot_p_one_sided": null
+      }
+    },
     "full": {
       "n_signal_days": 11,
       "n_episodes": 7,
+      "n_consecutive_runs": 7,
       "n_total_days": 4015,
       "coverage_pct": 0.27,
       "mean_ret_cond_pct": 3.159,
@@ -140,7 +163,10 @@
         "max_drawdown_pct": -18.79,
         "buy_hold_max_drawdown_pct": -69.74,
         "avg_trade_ret_pct": 2.838,
-        "trade_win_rate_pct": 57.14
+        "trade_win_rate_pct": 57.14,
+        "random_timing_avg_trade_ret_pct": 0.292,
+        "avg_trade_excess_vs_random_pct": 2.546,
+        "beat_random_pct": 88.0
       },
       "oos": {
         "label": "oos",
@@ -148,7 +174,10 @@
       }
     },
     "engine_assessment": "insufficient_sample",
-    "bh_fdr_q_round": 0.3392
+    "bh_fdr_q_round": 0.5689,
+    "bh_fdr_q_oos": null,
+    "bh_fdr_q_all_full": 0.5689,
+    "bh_fdr_q_all_oos": null
   },
   "researcher": {
     "economic_explanation": "原猜想的合理机制是流动性供给与卖方衰竭：5日下跌不高于-5.039%代表短期抛压集中释放，若同期平均收盘位置clv_5达到0.5428以上，说明部分交易日尾盘价格能从日内低位收回，可被解释为限价买盘承接增强、恐慌性市价卖单的价格冲击被逐步吸收。随后若卖方弹药耗尽，流动性提供者回补库存、空头回补与抄底资金可能共同推动超跌反弹，这与条件组10日平均收益3.159%、高于无条件均值的方向一致。但0.5428仅略低于或接近日内强弱中位分界线附近的中位水平（相对0.5仅高0.0428），收盘位置偏高也可能来自尾盘短线回补而非持续承接，且并未排除单纯超跌反弹的 beta 效应。统计上中位数3.78%高于均值3.159%，提示少数左尾亏损抵消部分上涨，2014年子样本3个信号日收益为-1.01%、超额为-1.67%，也说明急跌后仍可能继续下跌而非必然衰竭。",

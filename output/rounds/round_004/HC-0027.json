@@ -24,9 +24,14 @@
   },
   "stats": {
     "condition_text": "close_ma200 > 0.3637",
+    "horizon": 20,
+    "cost_bps": 10.0,
+    "bootstrap_reps": 400,
+    "return_basis": "000300 绝对收益",
     "is": {
       "n_signal_days": 370,
-      "n_episodes": 12,
+      "n_episodes": 8,
+      "n_consecutive_runs": 12,
       "n_total_days": 3889,
       "coverage_pct": 9.51,
       "mean_ret_cond_pct": 5.765,
@@ -40,12 +45,13 @@
       "nw_tstat_signed": -2.075,
       "nw_p_two_sided": 0.0381,
       "boot_p_one_sided": 0.9825,
-      "episode_start_mean_ret_signed_pct": -6.625,
-      "episode_start_t_signed": -1.825
+      "episode_start_mean_ret_signed_pct": -4.156,
+      "episode_start_t_signed": -0.911
     },
     "oos": {
       "n_signal_days": 0,
       "n_episodes": 0,
+      "n_consecutive_runs": 0,
       "n_total_days": 1430,
       "coverage_pct": 0.0,
       "mean_ret_cond_pct": null,
@@ -62,9 +68,26 @@
       "episode_start_mean_ret_signed_pct": null,
       "episode_start_t_signed": null
     },
+    "oos_halves": {
+      "oos_first_half": {
+        "range": "2021-01-04~2023-12-27",
+        "signed_edge_pct": null,
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "boot_p_one_sided": null
+      },
+      "oos_second_half": {
+        "range": "2023-12-28~2026-12-25",
+        "signed_edge_pct": null,
+        "n_signal_days": 0,
+        "n_episodes": 0,
+        "boot_p_one_sided": null
+      }
+    },
     "full": {
       "n_signal_days": 370,
-      "n_episodes": 12,
+      "n_episodes": 8,
+      "n_consecutive_runs": 12,
       "n_total_days": 5319,
       "coverage_pct": 6.96,
       "mean_ret_cond_pct": 5.765,
@@ -78,8 +101,8 @@
       "nw_tstat_signed": -2.219,
       "nw_p_two_sided": 0.0265,
       "boot_p_one_sided": 0.98,
-      "episode_start_mean_ret_signed_pct": -6.625,
-      "episode_start_t_signed": -1.825
+      "episode_start_mean_ret_signed_pct": -4.156,
+      "episode_start_t_signed": -0.911
     },
     "positive_years_ratio": "1/5",
     "yearly": [
@@ -122,28 +145,28 @@
     "regimes": {
       "低波动(vol_20<18%)": {
         "n_signal_days": 29,
-        "n_episodes": 4,
+        "n_episodes": 3,
         "mean_ret_cond_pct": 11.9,
         "excess_vs_uncond_pct": 11.079,
         "signed_edge_pct": -11.079
       },
       "中波动(18%~30%)": {
         "n_signal_days": 143,
-        "n_episodes": 19,
+        "n_episodes": 13,
         "mean_ret_cond_pct": 6.302,
         "excess_vs_uncond_pct": 5.481,
         "signed_edge_pct": -5.481
       },
       "高波动(vol_20>=30%)": {
         "n_signal_days": 198,
-        "n_episodes": 17,
+        "n_episodes": 11,
         "mean_ret_cond_pct": 4.478,
         "excess_vs_uncond_pct": 3.657,
         "signed_edge_pct": -3.657
       },
       "牛市趋势(close>MA200)": {
         "n_signal_days": 370,
-        "n_episodes": 12,
+        "n_episodes": 8,
         "mean_ret_cond_pct": 5.765,
         "excess_vs_uncond_pct": 4.943,
         "signed_edge_pct": -4.943
@@ -168,7 +191,10 @@
         "max_drawdown_pct": -30.16,
         "buy_hold_max_drawdown_pct": -72.3,
         "avg_trade_ret_pct": 6.953,
-        "trade_win_rate_pct": 70.0
+        "trade_win_rate_pct": 70.0,
+        "random_timing_avg_trade_ret_pct": 0.845,
+        "avg_trade_excess_vs_random_pct": 6.107,
+        "beat_random_pct": 100.0
       },
       "oos": {
         "label": "oos",
@@ -176,7 +202,10 @@
       }
     },
     "engine_assessment": "insufficient_sample",
-    "bh_fdr_q_round": 0.98
+    "bh_fdr_q_round": 1.0,
+    "bh_fdr_q_oos": null,
+    "bh_fdr_q_all_full": 1.0,
+    "bh_fdr_q_all_oos": null
   },
   "researcher": {
     "economic_explanation": "样本内结果与原“极致追涨反指”方向相反：触发后20日条件均值为5.765%，高于无条件均值1.243%，超额收益为4.521%，signed_edge_pct为-4.521。极值乖离更可能识别出持续性强牛市的成熟阶段，而非短期顶部：价格相对慢速200日均线大幅抬升，本身伴随强趋势、资金流入与正反馈，趋势延续力量在20日窗口内压过了获利兑现和散户追高后的均值回归。行为金融上的拥挤与政策降温即便存在，也未必同步发生，无法稳定转化为未来20日负收益。分波动状态看，低、中、高波动组的条件收益超额分别为11.079%、5.481%和3.657%，均不支持反向做空或回避收益逻辑，且低波动组反而呈现最强顺势延续。回测中回避策略最大回撤为-30.16%，优于买入持有的-72.3%，但年化超额为-0.87%，说明该状态可能蕴含尾部回撤风险或高波动特征，却不等于期望收益为负。",

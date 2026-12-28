@@ -98,6 +98,91 @@ class CoreTest(unittest.TestCase):
         # 信号在第10日收盘确认，应赚第11~14日涨幅（1.4641倍），不赚第10日当天
         self.assertAlmostEqual(bt["full"]["avg_trade_ret_pct"], 46.41, places=1)
         self.assertAlmostEqual(bt["full"]["exposure_pct"], 4.0, places=1)
+        self.assertIn("avg_trade_excess_vs_random_pct", bt["full"])
+
+    def test_trading_calendar_month_features(self):
+        f = self.feat
+        s = pd.Series(f["tdays_to_month_end"].values, index=self.df.index)
+        # 每月最后一个交易日 tdays_to_month_end 应为 0
+        month_ends = s.groupby(s.index.to_period("M")).last()
+        self.assertTrue((month_ends == 0).all())
+        first_days = f["tdays_from_month_start"].groupby(f.index.to_period("M")).first()
+        self.assertTrue((first_days == 0).all())
+
+    def test_relative_benchmark_basis(self):
+        card = HypothesisCardSpec(
+            title="相对修复测试", hypothesis="相对基准未来收益更高", rationale="测试",
+            target_index="H30269", benchmark_index="399006",
+            signal={"feature": "ret_20", "op": ">", "value": 0.0},
+            direction="long", horizon=20, falsification_rule="OOS超额<=0",
+        )
+        cfg = {"round": {"min_samples_full": 5, "min_samples_oos": 3, "bootstrap_reps": 30, "cost_bps": 10, "seed": 42}}
+        st = evaluate_card(card, self.df["close"], self.feat, self.oos_start, cfg, bench_close=self.df["close"] * 1.05)
+        self.assertIn("399006", st["return_basis"])
+        self.assertIn("oos_halves", st)
+
+
+    def test_pe_percentile_nan_handling(self):
+        pe = pd.Series([10.0] * 100 + [20.0] + [np.nan] + [5.0], index=self.df.index[:103])
+        df = self.df.iloc[:103].copy()
+        df["pe_ttm"] = pe
+        f = build_index_features(df)
+        # 当日 PE 为 NaN 时，分位必须为 NaN（不能是 0.0）
+        self.assertTrue(np.isnan(f["pe_pctile_250"].iloc[101]))
+        # 分母只含非 NaN 值：iloc[102] 为 5.0，窗口内共 102 个有效值(101个历史值+当日)，分位应为 1/102
+        self.assertAlmostEqual(f["pe_pctile_250"].iloc[102], 1.0 / 102.0, places=6)
+        self.assertTrue(np.isfinite(f["pe_pctile_250"].iloc[102]))
+
+    def test_nonoverlap_episodes_merging(self):
+        from src.stats import _segment_metrics
+        idx = pd.bdate_range("2020-01-01", periods=100)
+        fwd = pd.Series(0.01, index=idx)
+        mask = pd.Series(False, index=idx)
+        # 波段起点：0, 3(与0相距3<horizon=10，应合并), 12(与0相距12>=10，保留), 15(与12相距3<10，合并), 25(相距13，保留)
+        for pos in (0, 3, 12, 15, 25):
+            mask.iloc[pos] = True
+        m = _segment_metrics(fwd, mask, "long", horizon=10, reps=10, rng=np.random.default_rng(0))
+        self.assertEqual(m["n_consecutive_runs"], 5)
+        self.assertEqual(m["n_episodes"], 3)
+
+    def test_guardrails_both_directions(self):
+        from src.validation import enforce_verdict_guardrails
+        base_st = {
+            "engine_assessment": "insufficient_sample",
+            "is": {"signed_edge_pct": 1.0},
+            "oos": {"n_episodes": 20, "signed_edge_pct": 2.0, "boot_p_one_sided": 0.01},
+            "bh_fdr_q_oos": 0.05,
+        }
+        v, _ = enforce_verdict_guardrails(base_st, "falsified")
+        self.assertEqual(v, "inconclusive")
+        v, _ = enforce_verdict_guardrails(base_st, "conditional")
+        self.assertEqual(v, "inconclusive")
+
+        ok_st = {
+            "engine_assessment": "direction_confirmed_is_oos",
+            "is": {"signed_edge_pct": 1.0},
+            "oos": {"n_episodes": 18, "signed_edge_pct": 2.0, "boot_p_one_sided": 0.01},
+            "bh_fdr_q_oos": 0.05,
+        }
+        self.assertEqual(enforce_verdict_guardrails(ok_st, "robust_candidate")[0], "robust_candidate")
+        few_ep = {**ok_st, "oos": {**ok_st["oos"], "n_episodes": 14}}
+        self.assertEqual(enforce_verdict_guardrails(few_ep, "robust_candidate")[0], "inconclusive")
+        high_p = {**ok_st, "oos": {**ok_st["oos"], "boot_p_one_sided": 0.12}}
+        self.assertEqual(enforce_verdict_guardrails(high_p, "conditional")[0], "inconclusive")
+
+    def test_cross_round_dedup(self):
+        from src.validation import existing_spec_keys, spec_key, validate_cards
+        card = HypothesisCardSpec(
+            title="去重测试", hypothesis="测试", rationale="测试", target_index="000300",
+            signal={"feature": "ret_20", "op": ">", "value": 0.02},
+            direction="long", horizon=10, falsification_rule="OOS<=0",
+        )
+        valid, dropped = validate_cards(
+            [card], {"000300": self.feat}, self.oos_start,
+            existing_keys={spec_key(card)},
+        )
+        self.assertEqual(valid, [])
+        self.assertTrue(any("跨轮去重" in d for d in dropped))
 
 
 if __name__ == "__main__":
