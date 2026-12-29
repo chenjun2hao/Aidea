@@ -184,6 +184,38 @@ class CoreTest(unittest.TestCase):
         self.assertEqual(valid, [])
         self.assertTrue(any("跨轮去重" in d for d in dropped))
 
+    def test_write_success_md(self):
+        import tempfile
+        from pathlib import Path
+        from src.ledger import write_success_md
+
+        def make_rec(cid, verdict, verdict_cn):
+            return {
+                "card_id": cid, "round_no": 1, "stream": "independent", "target_name": "沪深300",
+                "card": {"title": f"测试{cid}", "target_index": "000300", "direction": "long", "horizon": 10},
+                "stats": {
+                    "condition_text": "ret_20 > 0.02",
+                    "is": {"signed_edge_pct": 1.2},
+                    "oos": {"signed_edge_pct": 0.8, "n_episodes": 20, "boot_p_one_sided": 0.03},
+                    "bh_fdr_q_oos": 0.05, "bh_fdr_q_all_oos": 0.1,
+                },
+                "auditor": {"verdict": verdict, "verdict_cn": verdict_cn},
+            }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = {"paths": {"output_dir": tmp}}
+            path = write_success_md(cfg, [
+                make_rec("HC-0001", "robust_candidate", "暂时难以证伪"),
+                make_rec("HC-0002", "conditional", "有条件成立"),
+                make_rec("HC-0003", "inconclusive", "证据不足"),
+                make_rec("HC-0004", "falsified", "已证伪"),
+            ])
+            text = Path(path).read_text(encoding="utf-8")
+            self.assertIn("HC-0001", text)
+            self.assertIn("HC-0002", text)
+            self.assertIn("HC-0003", text)
+            self.assertNotIn("HC-0004", text)
+
 
 if __name__ == "__main__":
     unittest.main()

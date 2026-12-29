@@ -46,6 +46,7 @@
 └── output/
     ├── ledger.csv          # 机器可读总台账（Excel 可直接打开，UTF-8 BOM）
     ├── ledger.md           # 人类可读总台账（点击裁决跳转单卡档案）
+    ├── success.md          # 自动汇总「通过」（robust_candidate/conditional）与「证据不足」的卡片
     ├── cards/HC-XXXX.md    # 逐卡完整档案：预注册规则、IS/OOS/全样本、分年、分段、回测、研究员与审计员意见
     ├── journal/
     │   ├── round_XXX.md    # 每轮研究日志

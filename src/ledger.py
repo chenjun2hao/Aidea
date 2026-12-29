@@ -1,4 +1,4 @@
-"""台账（ledger）、逐卡档案（cards/）、研究日志（journal/）与跨轮记忆读写。"""
+"""台账（ledger）、通过与证据不足汇总（success.md）、逐卡档案（cards/）、研究日志（journal/）与跨轮记忆读写。"""
 from __future__ import annotations
 
 import json
@@ -8,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 
 from .config import ROOT
+from .validation import load_all_card_records
 
 VERDICT_CN = {
     "robust_candidate": "暂时难以证伪",
@@ -259,6 +260,110 @@ def _ledger_md(df: pd.DataFrame) -> str:
     return "\n".join(lines) + "\n"
 
 
+_ENGINE_CN = {
+    "direction_confirmed_is_oos": "IS/OOS方向一致",
+    "insufficient_sample": "样本不足",
+    "weak_or_negative": "边际弱或为负",
+    "oos_reversed": "样本外反转",
+}
+
+
+def _success_table(records: list[dict]) -> list[str]:
+    lines = [
+        "| 卡号 | 轮次 | 来源 | 指数 | 条件 | 方向/窗口 | IS边际% | OOS边际% | OOS独立波段 | OOS单边p | 批内OOS q | 累计OOS q | 引擎初判 | 裁决 | 档案 |",
+        "|---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---|---|---|",
+    ]
+    for r in records:
+        c, st = r["card"], r["stats"]
+        aud = r.get("auditor") or {}
+        cond = str(st["condition_text"]).replace("|", "\\|")
+        verdict = aud.get("verdict")
+        lines.append(
+            f"| {r['card_id']} | {r['round_no']} | {STREAM_CN.get(r['stream'], r['stream'])} | {r['target_name']} | "
+            f"`{cond}` | {c['direction']}/{c['horizon']}日 | {_fmt(st['is'].get('signed_edge_pct'))} | "
+            f"{_fmt(st['oos'].get('signed_edge_pct'))} | {st['oos'].get('n_episodes', '—')} | "
+            f"{_fmt(st['oos'].get('boot_p_one_sided'), 4)} | {_fmt(st.get('bh_fdr_q_oos'))} | "
+            f"{_fmt(st.get('bh_fdr_q_all_oos'), 4)} | {_ENGINE_CN.get(st.get('engine_assessment'), st.get('engine_assessment') or '—')} | "
+            f"{aud.get('verdict_cn') or VERDICT_CN.get(verdict, '—')} | [档案](cards/{r['card_id']}.md) |"
+        )
+    return lines
+
+
+def write_success_md(cfg: dict, records: list[dict]) -> Path:
+    """汇总通过（robust_candidate/conditional）与证据不足（inconclusive）的卡片到 output/success.md（全量重建，幂等）。"""
+    out = output_root(cfg)
+    passed = sorted(
+        (r for r in records if (r.get("auditor") or {}).get("verdict") in ("robust_candidate", "conditional")),
+        key=lambda r: r["card_id"],
+    )
+    inconclusive = [r for r in records if (r.get("auditor") or {}).get("verdict") == "inconclusive"]
+    inc_promising = sorted(
+        (r for r in inconclusive if r["stats"].get("engine_assessment") == "direction_confirmed_is_oos"),
+        key=lambda r: r["card_id"],
+    )
+    inc_others = sorted(
+        (r for r in inconclusive if r["stats"].get("engine_assessment") != "direction_confirmed_is_oos"),
+        key=lambda r: r["card_id"],
+    )
+
+    lines = [
+        "# 通过与证据不足猜想汇总",
+        "",
+        f"- 更新时间：{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+        "- 本文档在每次 `run` / `auto` / `track` / `recompute` 落盘时自动全量重建，无需手工维护。",
+        "- 收录范围：**通过** = `robust_candidate`（暂时难以证伪）或 `conditional`（有条件成立）；**证据不足** = `inconclusive`。已证伪（`falsified`）与审计失败的卡片不收录。",
+        f"- 当前数量：通过 **{len(passed)}** 张 ｜ 证据不足 **{len(inconclusive)}** 张（其中引擎初判 IS/OOS 方向一致但未过硬门槛 **{len(inc_promising)}** 张）",
+        "",
+        "---",
+        "",
+        "## 一、通过（暂时难以证伪 / 有条件成立）",
+        "",
+    ]
+    if not passed:
+        lines += ["（暂无）", ""]
+    else:
+        lines += _success_table(passed) + [""]
+        for r in passed:
+            c, st = r["card"], r["stats"]
+            aud = r.get("auditor") or {}
+            bt_o = (st.get("backtest") or {}).get("oos") or {}
+            verdict = aud.get("verdict")
+            falsify_arg = str(aud.get("falsification_argument") or "").replace("\n", " ")
+            change_ev = str(aud.get("what_would_change_verdict") or "").replace("\n", " ")
+            lines += [
+                f"### {r['card_id']} · {c['title']}",
+                "",
+                f"- **规则**：{r['target_name']} `{st['condition_text']}`，{c['direction']}，持有 {c['horizon']} 个交易日（{st.get('return_basis', '绝对收益')}）",
+                f"- **核心数据**：IS边际 {_fmt(st['is'].get('signed_edge_pct'))}%，OOS边际 {_fmt(st['oos'].get('signed_edge_pct'))}%（独立波段 {st['oos'].get('n_episodes')}，单边 p={_fmt(st['oos'].get('boot_p_one_sided'), 4)}），批内OOS q={_fmt(st.get('bh_fdr_q_oos'))}，累计OOS q={_fmt(st.get('bh_fdr_q_all_oos'), 4)}",
+                f"- **OOS非重叠回测**：交易 {bt_o.get('n_trades', '—')} 笔，策略年化 {_fmt(bt_o.get('ann_return_pct'))}%（买入持有 {_fmt(bt_o.get('buy_hold_ann_return_pct'))}%），最大回撤 {_fmt(bt_o.get('max_drawdown_pct'))}%",
+                f"- **裁决与置信度**：{aud.get('verdict_cn') or VERDICT_CN.get(verdict, '—')}（置信度 {aud.get('confidence', '-')}）｜ [完整档案](cards/{r['card_id']}.md)",
+                f"- **审计员核心意见**：{falsify_arg}",
+                f"- **偏差/风险标记**：{'、'.join(aud.get('bias_flags') or []) or '—'}",
+                f"- **改变裁决所需证据**：{change_ev}",
+                "",
+            ]
+
+    lines += [
+        "---",
+        "",
+        "## 二、证据不足（inconclusive）",
+        "",
+        "### 2.1 IS/OOS 方向一致为正但未通过硬门槛（重点跟踪线索）",
+        "",
+    ]
+    lines += (_success_table(inc_promising) if inc_promising else ["（暂无）"]) + [""]
+
+    lines += [
+        "### 2.2 其他证据不足（样本不足、方向边际偏弱或为负、OOS 反转等）",
+        "",
+    ]
+    lines += (_success_table(inc_others) if inc_others else ["（暂无）"]) + [""]
+
+    path = out / "success.md"
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return path
+
+
 def rewrite_ledger(cfg: dict, records: list[dict]) -> tuple[Path, Path]:
     """用给定完整卡片集合整体重建台账（离线重算后保持跨轮 FDR 与台账一致）。"""
     csv_path, md_path = ledger_paths(cfg)
@@ -266,6 +371,7 @@ def rewrite_ledger(cfg: dict, records: list[dict]) -> tuple[Path, Path]:
     df = df.sort_values("card_id").reset_index(drop=True)
     df.to_csv(csv_path, index=False, encoding="utf-8-sig")
     md_path.write_text(_ledger_md(df), encoding="utf-8")
+    write_success_md(cfg, records)
     return csv_path, md_path
 
 
@@ -343,4 +449,5 @@ def append_ledger_and_journal(cfg: dict, round_no: int, records: list[dict], syn
     (rdir / "synthesis.json").write_text(
         json.dumps({"synthesis": synthesis, "meta": meta}, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    write_success_md(cfg, load_all_card_records(cfg))
     return csv_path, journal_file
